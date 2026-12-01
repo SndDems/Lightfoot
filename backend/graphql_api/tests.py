@@ -114,3 +114,19 @@ class GraphQLApiTests(TestCase):
             schema.as_str() + "\n",
             "The GraphQL schema changed: run `python manage.py graphql_schema` and commit schema.graphql.",
         )
+
+
+class GraphQLCorsTests(TestCase):
+    def preflight(self, path: str, origin: str):
+        return self.client.options(
+            path, HTTP_ORIGIN=origin, HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST", HTTP_ACCESS_CONTROL_REQUEST_HEADERS="content-type"
+        )
+
+    def test_allowed_origins_may_query_graphql_without_cookies(self):
+        response = self.preflight("/api/graphql", "http://localhost:8081")
+        self.assertEqual(response["Access-Control-Allow-Origin"], "http://localhost:8081")
+        self.assertNotIn("Access-Control-Allow-Credentials", response)
+
+    def test_other_origins_and_the_rest_api_stay_same_origin(self):
+        self.assertNotIn("Access-Control-Allow-Origin", self.preflight("/api/graphql", "https://evil.example"))
+        self.assertNotIn("Access-Control-Allow-Origin", self.preflight("/api/bookings", "http://localhost:8081"))

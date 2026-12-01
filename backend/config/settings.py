@@ -38,6 +38,12 @@ CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
 )
 
+# The GraphQL API is public and read-only, so browser apps on other origins
+# (such as the mobile app's web build) may call it. Only that endpoint allows
+# cross-origin requests, and never with cookies (no CORS_ALLOW_CREDENTIALS).
+CORS_URLS_REGEX = r"^/api/graphql$"
+CORS_ALLOWED_ORIGINS = env_list("DJANGO_CORS_ALLOWED_ORIGINS", "http://localhost:8081,http://127.0.0.1:8081")
+
 INSTALLED_APPS = [
     "config.apps.LightfootAdminConfig",  # django.contrib.admin with Lightfoot's admin site
     "django.contrib.auth",
@@ -46,6 +52,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "corsheaders",
     "accounts",
     "stays",
     "bookings",
@@ -55,6 +62,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
