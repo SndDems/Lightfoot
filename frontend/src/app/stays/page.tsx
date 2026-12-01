@@ -16,6 +16,7 @@ import { ORIGIN_COOKIE, all, first, resolveOrigin } from "@/lib/origin";
 export const metadata: Metadata = {
   title: "Stays near you",
   description: "Sustainable stays you can reach without flying, sorted by how easy they are to get to from home.",
+  alternates: { canonical: "/stays" },
 };
 
 export default function StaysPage(props: PageProps<"/stays">) {

@@ -2,6 +2,7 @@ import { ArrowLeft, BedDouble, Quote, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookingWidget } from "@/components/BookingWidget";
 import { EcoScore } from "@/components/EcoScore";
@@ -10,18 +11,27 @@ import { JourneyComparison } from "@/components/JourneyComparison";
 import { OriginSelect } from "@/components/OriginSelect";
 import { BlockSkeleton, LoadingNote } from "@/components/Skeletons";
 import { StayArt } from "@/components/StayArt";
-import { getCatalog, getStay } from "@/lib/api";
+import { getCatalog, getStay, getStaySummary } from "@/lib/api";
 import { MAX_GUESTS } from "@/lib/constants";
 import { addDays, formatDuration, formatKg, nextWeekend, plural, todayInFrance } from "@/lib/format";
 import { ORIGIN_COOKIE, first, resolveOrigin } from "@/lib/origin";
+import { OPEN_GRAPH, jsonLdScript, stayJsonLd } from "@/lib/site";
 import type { BookedRange } from "@/lib/types";
 
 type Props = PageProps<"/stays/[slug]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const stay = await getStay(slug, {});
-  return { title: stay.name, description: stay.tagline };
+  const stay = await getStaySummary(slug);
+  if (!stay) notFound(); // renders the not-found page, marked noindex
+  const url = `/stays/${stay.slug}`;
+  // One canonical URL per stay, whatever the ?from= and ?guests= of the visit.
+  return {
+    title: stay.name,
+    description: stay.tagline,
+    alternates: { canonical: url },
+    openGraph: { ...OPEN_GRAPH, title: stay.name, description: stay.tagline, url },
+  };
 }
 
 export default function StayPage({ params, searchParams }: Props) {
@@ -72,6 +82,7 @@ async function StayContent({ params, searchParams }: Pick<Props, "params" | "sea
 
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(stayJsonLd(stay)) }} />
       <Link
         href={`/stays?from=${origin.slug}&guests=${stay.guests}`}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-forest"

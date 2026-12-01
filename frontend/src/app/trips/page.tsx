@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { BlockSkeleton } from "@/components/Skeletons";
 import { TripsView } from "@/components/TripsView";
 
-export const metadata: Metadata = { title: "My trips" };
+// Personal or account pages: keep them out of search results.
+export const metadata: Metadata = { title: "My trips", robots: { index: false } };
 
 async function Trips({ searchParams }: { searchParams: PageProps<"/trips">["searchParams"] }) {
   const booked = (await searchParams).booked;

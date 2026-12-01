@@ -8,6 +8,7 @@ import { getMethodology } from "@/lib/api";
 export const metadata: Metadata = {
   title: "How we count carbon",
   description: "The emission factors and assumptions behind every footprint shown on Lightfoot.",
+  alternates: { canonical: "/methodology" },
 };
 
 export default function MethodologyPage() {

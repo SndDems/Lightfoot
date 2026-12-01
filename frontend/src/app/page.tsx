@@ -1,4 +1,5 @@
 import { ArrowRight, MapPin, Search, Sprout, TrainFront } from "lucide-react";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Form from "next/form";
 import Link from "next/link";
@@ -11,6 +12,8 @@ import { getCatalog, getHomeData } from "@/lib/api";
 import { TRAVEL_TIMES } from "@/lib/constants";
 import { formatDuration, formatKg } from "@/lib/format";
 import { ORIGIN_COOKIE, resolveOrigin } from "@/lib/origin";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   return (
