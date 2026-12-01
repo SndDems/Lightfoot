@@ -7,6 +7,9 @@ services:
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
     plan: free
+    # Next to the website's functions on Vercel (fra1, see frontend/vercel.json):
+    # every page render calls this API, so they should share a region.
+    region: frankfurt
     healthCheckPath: /health
     envVars:
       - key: DJANGO_DEBUG
