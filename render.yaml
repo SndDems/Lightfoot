@@ -1,0 +1,32 @@
+# Render Blueprint for the Lightfoot API (https://render.com/docs/blueprint-spec).
+# The website goes on Vercel; see docs/deploy.md for the whole walkthrough.
+services:
+  - type: web
+    name: lightfoot-api
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      # Your Vercel URL, e.g. https://lightfoot.vercel.app (set these three in the dashboard).
+      - key: FRONTEND_URL
+        sync: false
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: DJANGO_CORS_ALLOWED_ORIGINS
+        sync: false
+      # Load the demo stays, accounts and trips on every start. Without a
+      # DATABASE_URL the free plan keeps SQLite on a disk that resets on
+      # restart, so the demo starts fresh each time.
+      - key: SEED_DEMO
+        value: "1"
+      # One worker: the search cache is per process unless REDIS_URL is set.
+      - key: WEB_CONCURRENCY
+        value: "1"

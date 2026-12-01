@@ -2,15 +2,23 @@
 Load demo content: departure cities, sustainability features and a curated
 set of fictional stays. Safe to run repeatedly (it updates in place).
 
-    python manage.py seed
+    python manage.py seed                   # content, plus demo accounts when DEBUG is on
+    python manage.py seed --demo-accounts   # for a public demo: accounts and sample trips
+
+With DEBUG off, the demo curator can view the whole admin but change nothing,
+so a public demo can share its credentials.
 """
 
+from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from stays.models import Origin, Stay, SustainabilityFeature
 
@@ -270,9 +278,23 @@ STAYS = [
 DEMO_TRAVELLER = ("demo@lightfoot.test", "Camille", "walk-lightly-2026")
 DEMO_ADMIN = ("admin@lightfoot.test", "Admin", "curate-lightly-2026")
 
+DEMO_TRIPS = [
+    # stay, departure city, days from today, nights, guests, transport
+    ("maison-de-la-baie", "paris", 4, 2, 2, "train"),
+    ("chalet-du-vercors", "lyon", 18, 3, 4, "train"),
+    ("cabane-de-la-vezere", "bordeaux", 33, 2, 2, "coach"),
+]
+
 
 class Command(BaseCommand):
     help = "Load demo origins, sustainability features and stays (idempotent)."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--demo-accounts",
+            action="store_true",
+            help="Create the demo accounts and sample trips even with DEBUG off (the curator is then read-only).",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -302,22 +324,57 @@ class Command(BaseCommand):
             self.style.SUCCESS(f"Seeded {len(ORIGINS)} origins, {len(FEATURES)} features, {len(STAYS)} stays.")
         )
 
-        if settings.DEBUG:
-            self._ensure_user(*DEMO_TRAVELLER, staff=False)
+        if settings.DEBUG or options["demo_accounts"]:
+            traveller = self._ensure_user(*DEMO_TRAVELLER, staff=False)
             self._ensure_user(*DEMO_ADMIN, staff=True)
+            if options["demo_accounts"]:
+                self._ensure_trips(traveller)
         else:
-            self._log("DEBUG is off: skipped creating demo accounts.")
+            self._log("DEBUG is off: skipped creating demo accounts (pass --demo-accounts for a public demo).")
 
     def _log(self, message: str) -> None:
         if self.verbosity > 0:
             self.stdout.write(message)
 
-    def _ensure_user(self, email: str, first_name: str, password: str, staff: bool) -> None:
+    def _ensure_user(self, email: str, first_name: str, password: str, staff: bool):
         User = get_user_model()
-        if User.objects.filter(username=email).exists():
-            return
-        if staff:
-            User.objects.create_superuser(username=email, email=email, password=password, first_name=first_name)
+        if user := User.objects.filter(username=email).first():
+            return user
+        if staff and settings.DEBUG:
+            user = User.objects.create_superuser(username=email, email=email, password=password, first_name=first_name)
+        elif staff:
+            user = User.objects.create_user(
+                username=email, email=email, password=password, first_name=first_name, is_staff=True
+            )
+            user.user_permissions.set(
+                Permission.objects.filter(content_type__app_label__in=["stays", "bookings"], codename__startswith="view_")
+            )
         else:
-            User.objects.create_user(username=email, email=email, password=password, first_name=first_name)
-        self._log(f"Created {'admin' if staff else 'demo traveller'} {email} / {password}")
+            user = User.objects.create_user(username=email, email=email, password=password, first_name=first_name)
+        role = "demo traveller" if not staff else "admin" if settings.DEBUG else "read-only curator"
+        self._log(f"Created {role} {email} / {password}")
+        return user
+
+    def _ensure_trips(self, traveller) -> None:
+        """A few upcoming trips, so the trips page, home page and admin dashboard have something to show."""
+        from bookings.services import build_quote
+
+        if traveller.bookings.exists():
+            return
+        today = timezone.localdate()
+        for stay_slug, origin_slug, days_ahead, nights, guests, mode in DEMO_TRIPS:
+            check_in = today + timedelta(days=days_ahead)
+            try:
+                quote = build_quote(
+                    stay=Stay.objects.get(slug=stay_slug),
+                    origin=Origin.objects.get(slug=origin_slug),
+                    check_in=check_in,
+                    check_out=check_in + timedelta(days=nights),
+                    guests=guests,
+                    transport_mode=mode,
+                )
+            except ValidationError as error:
+                self._log(f"Skipped the demo trip to {stay_slug}: {error.detail}")
+                continue
+            quote.to_booking(traveller).save()
+        self._log(f"Booked {traveller.bookings.count()} sample trips for {traveller.email}.")

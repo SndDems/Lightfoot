@@ -182,3 +182,25 @@ class SearchCacheTests(TestCase):
         self.assertNotIn("maison-de-la-baie", self.slugs(**dates))
         with self.assertNumQueries(0):
             self.assertIn("maison-de-la-baie", self.slugs())
+
+
+class DemoSeedTests(TestCase):
+    def test_public_demo_gets_sample_trips_and_a_read_only_curator(self):
+        call_command("seed", "--demo-accounts", verbosity=0)  # tests run with DEBUG off
+        User = get_user_model()
+        traveller = User.objects.get(username="demo@lightfoot.test")
+        curator = User.objects.get(username="admin@lightfoot.test")
+
+        self.assertEqual(traveller.bookings.count(), 3)
+        self.assertTrue(curator.is_staff)
+        self.assertFalse(curator.is_superuser)
+        self.assertTrue(curator.has_perm("stays.view_stay"))
+        self.assertFalse(curator.has_perm("stays.change_stay"))
+        self.assertFalse(curator.has_perm("bookings.delete_booking"))
+
+        call_command("seed", "--demo-accounts", verbosity=0)  # idempotent
+        self.assertEqual(traveller.bookings.count(), 3)
+
+    def test_without_the_flag_production_gets_no_accounts(self):
+        call_command("seed", verbosity=0)
+        self.assertFalse(get_user_model().objects.exists())
