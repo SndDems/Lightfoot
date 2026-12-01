@@ -16,7 +16,7 @@ Lightfoot books authentic, sustainable stays close to home, with the low-carbon 
 - **One GraphQL schema for web and mobile.** Each client asks for the fields it renders, and the home page loads in one request. The schema is committed, and both clients test every query against it. → [Why GraphQL, and why REST stays](docs/decisions.md#2-graphql-next-to-rest)
 - **SEO with Next.js.** Partial prerendering, canonical URLs, a live sitemap, schema.org JSON-LD and generated share images.
 - **Security by default.** Session authentication through a same-origin proxy, CSRF on every write, rate-limited sign-in, and a GraphQL API that's read-only and capped in depth and size. → [Authentication](docs/decisions.md#3-authentication-django-sessions-not-jwts)
-- **85 tests and CI.** 48 backend, 30 web and 7 mobile tests. CI also runs lint, type checks, Django's deployment checks, a production build and the search benchmark.
+- **122 tests, from functions to a real browser.** 59 backend tests (90% line coverage), 41 web tests and 16 mobile tests (94%), plus 6 end-to-end tests that sign up, book and cancel a stay in Chromium against the real API. CI also runs lint, type checks, Django's deployment checks, a production build and the search benchmark, and fails if coverage drops. → [Testing](docs/decisions.md#9-tests-and-ci)
 
 ## Screenshots
 
@@ -165,11 +165,15 @@ Expo SDK 58 with Expo Router and TanStack Query:
 ## Tests and checks
 
 ```bash
-cd backend  && ruff check . && python manage.py test
-cd frontend && npm run lint && npm run typecheck && npm test && npm run build
-cd mobile   && npm run typecheck && npm test
-cd backend  && python manage.py benchmark_search   # search timings on 2,000 generated stays
+cd backend  && pip install -r requirements-dev.txt          # Ruff and coverage
+cd backend  && ruff check . && coverage run manage.py test && coverage report
+cd frontend && npm run lint && npm run typecheck && npm run test:coverage && npm run build
+cd frontend && npm run test:e2e   # starts Django and the production site on ports 8100 and 3100
+cd mobile   && npm run typecheck && npm run test:coverage
+cd backend  && python manage.py benchmark_search            # search timings on 2,000 generated stays
 ```
+
+`test:e2e` runs `python` from your PATH; to use the backend's virtualenv, set `PYTHON=.venv/bin/python` (on Windows, `PYTHON=.venv\Scripts\python`).
 
 [CI](.github/workflows/ci.yml) runs all of these on every push, plus Django's `check --deploy` with production settings and `expo-doctor`.
 

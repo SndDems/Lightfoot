@@ -69,13 +69,16 @@ The app uses Expo SDK 58 with Expo Router (file-based routes, like the website) 
 
 ## 9. Tests and CI
 
-| Layer | What's tested |
-| --- | --- |
-| Backend (48 tests) | Journey and carbon rules, search filters, quotes and validation, bookings and overlaps, auth and CSRF, the search cache and its invalidation, GraphQL (parity with REST, pagination, errors, limits), CORS, the demo seed, and that the committed schema is current. |
-| Website (30 tests) | Formatting and helpers, error handling, JSON-LD escaping, components, and every GraphQL query against the schema. |
-| Mobile (7 tests) | Components, pagination, and every GraphQL query against the schema. |
+| Layer | Coverage | What's tested |
+| --- | ---: | --- |
+| Backend (59 tests) | 90% | Journey and carbon rules, search filters, quotes and validation, bookings and overlaps, auth and CSRF, the search cache and its invalidation, GraphQL (parity with REST, pagination, errors, limits), CORS, the curator admin and its permissions, the demo seed, and that the committed schema is current. |
+| Website (41 tests) | 44% | The booking widget (quoting, debouncing, errors, booking with the CSRF token), the sign-in form (safe redirects, field errors), helpers, JSON-LD escaping, components, and every GraphQL query against the schema. |
+| Mobile (16 tests) | 94% | Both screens against a fake API (search, filters, infinite scroll, errors, the hand-over to the website), the GraphQL client, components, and every query against the schema. |
+| End-to-end (6 tests) | | In Chromium against the production build and a real Django API: sign up, book and cancel a stay; sign in; search filters; the home page; SEO tags and the sitemap; the not-found page. |
 
-CI also runs Ruff, ESLint and TypeScript, checks that migrations match the models, runs Django's `check --deploy` with production settings, builds the website without an API, runs `expo-doctor`, and posts the search benchmark to the run's summary.
+The website's unit coverage looks low because its pages are async Server Components, which Vitest can't render. The end-to-end tests cover those pages, along with what only a real browser shows: the `/api` proxy, session and CSRF cookies across two servers, and redirects. Each project fails CI if its coverage drops below a floor set just under today's level (88%, 40% and 90% of lines).
+
+CI also runs Ruff, ESLint and TypeScript, checks that migrations match the models, runs Django's `check --deploy` with production settings, builds the website without an API, runs `expo-doctor`, and posts the search benchmark and coverage to the run's summary.
 
 ## 10. At a larger scale
 

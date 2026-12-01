@@ -8,3 +8,13 @@ extend-exclude = ["*/migrations/*"]
 # Line length is left to review: seed data and emission tables read better aligned.
 select = ["E", "F", "I", "B", "UP", "DJ"]
 ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["."]
+omit = ["*/migrations/*", "*/tests.py", "manage.py", "config/asgi.py", "config/wsgi.py", ".venv/*"]
+
+[tool.coverage.report]
+skip_covered = true
+show_missing = true
+# Just under today's 90%: CI fails if coverage slips.
+fail_under = 88

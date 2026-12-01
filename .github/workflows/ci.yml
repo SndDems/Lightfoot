@@ -38,8 +38,12 @@ jobs:
           DJANGO_DEBUG: "false"
           DJANGO_SECRET_KEY: ci-only-not-a-secret-0123456789abcdefghijklmnopqrstuvwxyz-ABCDEF
           DJANGO_ALLOWED_HOSTS: api.example.com
-      - name: Tests (REST, GraphQL, search cache, committed schema)
-        run: python manage.py test
+      - name: Tests with coverage (REST, GraphQL, admin, search cache, committed schema)
+        run: coverage run manage.py test
+      - name: Coverage (fails under 88%, see pyproject.toml)
+        run: |
+          coverage report
+          { echo "### Backend coverage"; echo; coverage report --format=markdown; } >> "$GITHUB_STEP_SUMMARY"
       - name: Search benchmark (results in the job summary)
         run: python manage.py benchmark_search --stays 2000 --runs 10 | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -59,8 +63,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - name: Tests (components, helpers, GraphQL contract)
-        run: npm test
+      - name: Tests with coverage (components, helpers, GraphQL contract; fails under 40% of lines)
+        run: npm run test:coverage
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: node ../.github/scripts/coverage-summary.mjs Website coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
       - name: Production build (needs no API)
         run: npm run build
 
@@ -110,7 +117,10 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - run: npm ci
       - run: npm run typecheck
-      - name: Tests (components, pagination, GraphQL contract)
-        run: npm test -- --ci
+      - name: Tests with coverage (screens, components, GraphQL client and contract; fails under 90% of lines)
+        run: npm run test:coverage -- --ci
+      - name: Coverage summary
+        if: ${{ !cancelled() }}
+        run: node ../.github/scripts/coverage-summary.mjs Mobile coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
       - name: Expo dependency check
         run: npx expo-doctor
