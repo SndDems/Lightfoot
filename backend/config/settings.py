@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "accounts",
     "stays",
+    "bookings",
 ]
 
 MIDDLEWARE = [
