@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f8f4ec;
+  --color-paper: #fffdf8;
+  --color-sand: #ece3d2;
+  --color-sand-deep: #d9cbb0;
+  --color-ink: #1e2a23;
+  --color-ink-soft: #56625b;
+  --color-forest: #24493a;
+  --color-forest-deep: #173327;
+  --color-moss: #5d8a64;
+  --color-mint: #e1ebdc;
+  --color-clay: #c4643c;
+  --color-clay-deep: #a44f2c;
+  --color-sun: #e9b04f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --shadow-card: 0 1px 2px rgb(30 42 35 / 0.06), 0 8px 24px -12px rgb(30 42 35 / 0.18);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 2px;
+  }
+
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-forest text-cream hover:bg-forest-deep;
+  }
+  .btn-accent {
+    @apply bg-clay text-white hover:bg-clay-deep;
+  }
+  .btn-ghost {
+    @apply border border-sand-deep bg-paper text-ink hover:border-forest hover:text-forest;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-ink-soft uppercase;
+  }
+  .field {
+    @apply w-full rounded-xl border border-sand-deep bg-paper px-3.5 py-2.5 text-sm text-ink shadow-[inset_0_1px_1px_rgb(30_42_35/0.04)] transition-colors placeholder:text-ink-soft/60 hover:border-moss focus:border-forest focus:outline-none;
+  }
+
+  .card {
+    @apply rounded-3xl border border-sand bg-paper shadow-card;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.14em] text-clay uppercase;
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+}
