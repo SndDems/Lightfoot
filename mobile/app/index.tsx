@@ -29,6 +29,7 @@ export default function SearchScreen() {
 
   return (
     <FlatList
+      testID="stay-list"
       style={styles.screen}
       data={items}
       keyExtractor={(stay) => stay.slug}
