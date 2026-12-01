@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { useRef } from "react";
+import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text } from "react-native";
 import { colors } from "../theme";
 
 /** A horizontally scrolling single choice, e.g. the departure city or the sort order. */
@@ -13,8 +14,12 @@ export function Chips<T extends string>({
   onChange: (value: T) => void;
   label: string;
 }) {
+  const scroller = useRef<ScrollViewInstance>(null);
+  const scrolled = useRef(false);
+
   return (
     <ScrollView
+      ref={scroller}
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
@@ -26,6 +31,13 @@ export function Chips<T extends string>({
           <Pressable
             key={option.value}
             onPress={() => onChange(option.value)}
+            onLayout={(event) => {
+              // Bring the initial choice into view once, e.g. Paris in an alphabetical list of cities.
+              if (selected && !scrolled.current) {
+                scrolled.current = true;
+                scroller.current?.scrollTo({ x: Math.max(0, event.nativeEvent.layout.x - 16), animated: false });
+              }
+            }}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
             style={[styles.chip, selected && styles.selected]}
