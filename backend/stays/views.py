@@ -20,7 +20,7 @@ def _int_param(request, name: str, default: int | None, low: int, high: int) -> 
     try:
         return min(max(int(raw), low), high)
     except ValueError:
-        raise ValidationError({name: "Must be a whole number."})
+        raise ValidationError({name: "Must be a whole number."}) from None
 
 
 def _date_param(request, name: str) -> date | None:
@@ -30,7 +30,7 @@ def _date_param(request, name: str) -> date | None:
     try:
         return date.fromisoformat(raw)
     except ValueError:
-        raise ValidationError({name: "Use the YYYY-MM-DD format."})
+        raise ValidationError({name: "Use the YYYY-MM-DD format."}) from None
 
 
 def _list_param(request, name: str) -> list[str]:
@@ -44,7 +44,7 @@ def _origin_param(request) -> Origin | None:
     try:
         return Origin.objects.get(slug=slug)
     except Origin.DoesNotExist:
-        raise ValidationError({"from": f"Unknown starting point “{slug}”."})
+        raise ValidationError({"from": f"Unknown starting point “{slug}”."}) from None
 
 
 class CatalogView(APIView):

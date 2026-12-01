@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, bugbear, pyupgrade and Django rules.
+# Line length is left to review: seed data and emission tables read better aligned.
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["E501"]

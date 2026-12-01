@@ -69,6 +69,13 @@ class Booking(models.Model):
     def __str__(self) -> str:
         return f"{self.reference} · {self.stay} ({self.check_in} → {self.check_out})"
 
+    def save(self, *args, **kwargs):
+        # Regenerate on the (very unlikely) chance of a reference collision.
+        if self._state.adding:
+            while Booking.objects.filter(reference=self.reference).exists():
+                self.reference = generate_reference()
+        super().save(*args, **kwargs)
+
     @property
     def nights(self) -> int:
         return (self.check_out - self.check_in).days
@@ -80,10 +87,3 @@ class Booking(models.Model):
     @property
     def can_cancel(self) -> bool:
         return self.status == self.Status.CONFIRMED and self.check_in > timezone.localdate()
-
-    def save(self, *args, **kwargs):
-        # Regenerate on the (very unlikely) chance of a reference collision.
-        if self._state.adding:
-            while Booking.objects.filter(reference=self.reference).exists():
-                self.reference = generate_reference()
-        super().save(*args, **kwargs)

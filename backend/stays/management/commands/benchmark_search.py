@@ -27,8 +27,8 @@ from pathlib import Path
 
 import django
 from django.conf import settings
-from django.core.cache import cache
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.core.signals import request_finished, request_started

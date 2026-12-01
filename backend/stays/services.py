@@ -15,8 +15,8 @@ def catalog() -> dict:
     return {
         "origins": OriginSerializer(Origin.objects.all(), many=True).data,
         "features": FeatureSerializer(SustainabilityFeature.objects.all(), many=True).data,
-        "stay_types": [{"value": v, "label": l} for v, l in Stay.StayType.choices],
-        "landscapes": [{"value": v, "label": l} for v, l in Stay.Landscape.choices],
+        "stay_types": [{"value": value, "label": label} for value, label in Stay.StayType.choices],
+        "landscapes": [{"value": value, "label": label} for value, label in Stay.Landscape.choices],
     }
 
 
