@@ -1,5 +1,6 @@
 from django.core.management import call_command
 from django.test import TestCase
+from rest_framework.test import APIClient
 
 from .journeys import CONVENTIONAL_NIGHT_KG, baseline_journey, haversine_km, plan_journeys, recommend, trip_footprint
 from .models import Origin, Stay
@@ -55,3 +56,67 @@ class JourneyModelTests(TestCase):
         self.assertAlmostEqual(fp.stay_kg, float(stay.carbon_per_night_kg) * 2)
         self.assertAlmostEqual(fp.baseline_kg, baseline_journey(journeys).co2e_kg_trip + CONVENTIONAL_NIGHT_KG * 2, places=1)
         self.assertGreater(fp.saved_pct, 50)
+
+
+class StayApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed", verbosity=0)
+
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_catalog(self):
+        data = self.client.get("/api/catalog").json()
+        self.assertEqual(len(data["origins"]), Origin.objects.count())
+        self.assertTrue(data["features"])
+        self.assertIn({"value": "treehouse", "label": "Treehouse"}, data["stay_types"])
+
+    def test_list_with_origin_sorted_by_travel_time(self):
+        data = self.client.get("/api/stays", {"from": "paris"}).json()
+        self.assertEqual(data["count"], Stay.objects.published().count())
+        times = [s["journey"]["duration_minutes"] for s in data["results"]]
+        self.assertEqual(times, sorted(times))
+        self.assertEqual(data["results"][0]["slug"], "cabane-des-grands-chenes")
+
+    def test_max_minutes_filter(self):
+        data = self.client.get("/api/stays", {"from": "paris", "max_minutes": 180}).json()
+        self.assertTrue(data["results"])
+        self.assertTrue(all(s["journey"]["duration_minutes"] <= 180 for s in data["results"]))
+        self.assertLess(data["count"], Stay.objects.count())
+
+    def test_feature_filter_requires_all_features(self):
+        data = self.client.get("/api/stays", {"features": "organic-farm,renewable-power"}).json()
+        for stay in data["results"]:
+            slugs = {f["slug"] for f in stay["features"]}
+            self.assertTrue({"organic-farm", "renewable-power"} <= slugs)
+        self.assertTrue(data["results"])
+
+    def test_guests_filter(self):
+        data = self.client.get("/api/stays", {"guests": 6}).json()
+        self.assertTrue(all(s["max_guests"] >= 6 for s in data["results"]))
+
+    def test_unknown_origin_is_rejected(self):
+        response = self.client.get("/api/stays", {"from": "atlantis"})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("from", response.json())
+
+    def test_unpublished_stays_are_hidden(self):
+        Stay.objects.filter(slug="peniche-sereine").update(is_published=False)
+        slugs = [s["slug"] for s in self.client.get("/api/stays").json()["results"]]
+        self.assertNotIn("peniche-sereine", slugs)
+        self.assertEqual(self.client.get("/api/stays/peniche-sereine").status_code, 404)
+
+    def test_detail_includes_journeys(self):
+        data = self.client.get("/api/stays/moulin-de-la-cisse", {"from": "nantes", "guests": 3}).json()
+        self.assertEqual(data["origin"]["slug"], "nantes")
+        self.assertEqual(data["guests"], 3)
+        self.assertIn("train", [j["mode"] for j in data["journeys"]])
+        self.assertEqual(data["recommended_mode"], "train")
+        self.assertEqual(data["booked"], [])
+
+    def test_methodology_and_impact(self):
+        self.assertIn("modes", self.client.get("/api/methodology").json())
+        impact = self.client.get("/api/impact").json()
+        self.assertEqual(impact["stays"], Stay.objects.count())
+        self.assertEqual(impact["trips"], 0)

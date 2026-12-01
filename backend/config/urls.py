@@ -8,4 +8,5 @@ admin.site.index_title = "Stays, travellers and bookings"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
+    path("api/", include("stays.urls")),
 ]
