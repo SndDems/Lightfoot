@@ -8,7 +8,7 @@ import { RadiusMap } from "@/components/RadiusMap";
 import { SearchFilters, type FilterValues } from "@/components/SearchFilters";
 import { BlockSkeleton, CardGridSkeleton, LoadingNote } from "@/components/Skeletons";
 import { StayCard } from "@/components/StayCard";
-import { getCatalog, getStays } from "@/lib/api";
+import { SEARCH_PAGE_SIZE, getCatalog, getStays } from "@/lib/api";
 import { MAX_GUESTS, SORTS } from "@/lib/constants";
 import { formatDuration, formatKg, plural, todayInFrance } from "@/lib/format";
 import { ORIGIN_COOKIE, all, first, resolveOrigin } from "@/lib/origin";
@@ -65,9 +65,9 @@ async function StaysResults({ searchParams }: { searchParams: PageProps<"/stays"
     max_minutes: values.max_minutes,
     check_in: values.check_in,
     check_out: values.check_out,
-    type: values.type.join(","),
-    landscape: values.landscape.join(","),
-    features: values.features.join(","),
+    type: values.type,
+    landscape: values.landscape,
+    features: values.features,
   });
 
   const stayQuery = new URLSearchParams({ from: origin.slug, guests: String(guests) }).toString();
@@ -140,11 +140,18 @@ async function StaysResults({ searchParams }: { searchParams: PageProps<"/stays"
             </Link>
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 2xl:grid-cols-3">
-            {data.results.map((stay) => (
-              <StayCard key={stay.slug} stay={stay} query={stayQuery} />
-            ))}
-          </div>
+          <>
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 2xl:grid-cols-3">
+              {data.results.map((stay) => (
+                <StayCard key={stay.slug} stay={stay} query={stayQuery} />
+              ))}
+            </div>
+            {data.count > data.results.length ? (
+              <p className="mt-8 text-center text-sm text-ink-soft">
+                Showing the first {SEARCH_PAGE_SIZE} of {data.count} stays. Add a filter to narrow them down.
+              </p>
+            ) : null}
+          </>
         )}
       </section>
     </div>

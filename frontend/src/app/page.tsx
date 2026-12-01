@@ -7,7 +7,7 @@ import { OriginSelect } from "@/components/OriginSelect";
 import { BlockSkeleton, CardGridSkeleton, LoadingNote } from "@/components/Skeletons";
 import { StayArt } from "@/components/StayArt";
 import { StayCard } from "@/components/StayCard";
-import { getCatalog, getImpact, getStays } from "@/lib/api";
+import { getCatalog, getHomeData } from "@/lib/api";
 import { TRAVEL_TIMES } from "@/lib/constants";
 import { formatDuration, formatKg } from "@/lib/format";
 import { ORIGIN_COOKIE, resolveOrigin } from "@/lib/origin";
@@ -157,10 +157,9 @@ async function NearbyStays() {
   const remembered = (await cookies()).get(ORIGIN_COOKIE)?.value;
   const catalog = await getCatalog();
   const origin = resolveOrigin(catalog.origins, remembered);
-  const [stays, impact] = await Promise.all([getStays({ from: origin.slug, sort: "time" }), getImpact()]);
+  const { nearby, within_four_hours, impact } = await getHomeData(origin.slug);
 
-  const closest = stays.results[0];
-  const withinFour = stays.results.filter((s) => (s.journey?.duration_minutes ?? Infinity) <= 240).length;
+  const closest = nearby.results[0];
   const query = new URLSearchParams({ from: origin.slug }).toString();
 
   return (
@@ -171,12 +170,12 @@ async function NearbyStays() {
           <h2 className="mt-2 text-3xl font-semibold text-ink sm:text-4xl">Pack light, leave the car at home</h2>
         </div>
         <Link href={`/stays?${query}`} className="btn-ghost">
-          See all {stays.count} stays <ArrowRight className="size-4" aria-hidden />
+          See all {nearby.count} stays <ArrowRight className="size-4" aria-hidden />
         </Link>
       </div>
 
       <dl className="mb-10 grid gap-4 sm:grid-cols-3">
-        <Stat label="stays within 4 hours by low-carbon transport" value={String(withinFour)} />
+        <Stat label="stays within 4 hours by low-carbon transport" value={String(within_four_hours.count)} />
         {closest?.journey ? (
           <Stat label={`to ${closest.name}, the closest`} value={formatDuration(closest.journey.duration_minutes)} />
         ) : null}
@@ -188,7 +187,7 @@ async function NearbyStays() {
       </dl>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {stays.results.slice(0, 6).map((stay) => (
+        {nearby.results.map((stay) => (
           <StayCard key={stay.slug} stay={stay} query={query} />
         ))}
       </div>
