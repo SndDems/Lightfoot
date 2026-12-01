@@ -57,6 +57,7 @@ flowchart LR
     gql --> services
     rest --> services
     services --> db[("SQLite / PostgreSQL")]
+    admin --> db
     services --> cache[("Search cache<br/>in-process / Redis")]
 ```
 
