@@ -9,12 +9,23 @@ where the traveller starts.
 Results are plain dicts ("cards"), in the same shape as StayCardSerializer.
 Building them by hand skips DRF's per-field machinery, which dominated the
 search's profile; a test keeps the two in step.
+
+Results are cached for a few minutes. Instead of tracking which cached
+searches a change affects, cache keys include version tokens that signals
+(stays/signals.py) replace on every change: the catalogue version covers
+stays, cities and features; the availability version covers bookings and
+only appears in keys for searches with dates. Old entries are never read
+again and simply expire.
 """
 
 from __future__ import annotations
 
+import hashlib
+import uuid
 from dataclasses import dataclass
 from datetime import date
+
+from django.core.cache import cache
 
 from bookings.models import Booking
 
@@ -22,6 +33,9 @@ from .journeys import plan_journeys, recommend
 from .models import Origin, Stay, SustainabilityFeature
 
 SORTS = ("time", "carbon", "price", "eco")
+CACHE_SECONDS = 10 * 60
+CATALOGUE_VERSION = "stay-search:catalogue"
+AVAILABILITY_VERSION = "stay-search:availability"
 
 
 @dataclass(frozen=True)
@@ -40,6 +54,10 @@ class StaySearch:
     def resolved_sort(self) -> str:
         """Quickest first when we know where the traveller starts, best eco score otherwise."""
         return self.sort or ("time" if self.origin else "eco")
+
+    @property
+    def has_dates(self) -> bool:
+        return bool(self.check_in and self.check_out and self.check_out > self.check_in)
 
 
 def feature_card(feature: SustainabilityFeature) -> dict:
@@ -85,6 +103,44 @@ _SORT_KEYS = {
 
 def search_stays(search: StaySearch) -> list[dict]:
     """Stay cards matching `search`, each with its recommended `journey` (or None without an origin)."""
+    key = _cache_key(search)
+    cards = cache.get(key)
+    if cards is None:
+        cards = _run_search(search)
+        cache.set(key, cards, CACHE_SECONDS)
+    return cards
+
+
+def invalidate_catalogue(**_signal_kwargs) -> None:
+    cache.set(CATALOGUE_VERSION, uuid.uuid4().hex, None)
+
+
+def invalidate_availability(**_signal_kwargs) -> None:
+    cache.set(AVAILABILITY_VERSION, uuid.uuid4().hex, None)
+
+
+def _version(name: str) -> str:
+    return cache.get_or_set(name, lambda: uuid.uuid4().hex, None)
+
+
+def _cache_key(search: StaySearch) -> str:
+    parts = [
+        _version(CATALOGUE_VERSION),
+        _version(AVAILABILITY_VERSION) if search.has_dates else "",
+        search.origin.slug if search.origin else "",
+        search.guests,
+        search.max_minutes,
+        sorted(search.stay_types),
+        sorted(search.landscapes),
+        sorted(search.features),
+        search.check_in if search.has_dates else None,
+        search.check_out if search.has_dates else None,
+        search.resolved_sort,
+    ]
+    return "stay-search:" + hashlib.sha256(repr(parts).encode()).hexdigest()
+
+
+def _run_search(search: StaySearch) -> list[dict]:
     stays = Stay.objects.published().filter(max_guests__gte=search.guests).prefetch_related("features")
     if search.stay_types:
         stays = stays.filter(stay_type__in=search.stay_types)
@@ -92,7 +148,7 @@ def search_stays(search: StaySearch) -> list[dict]:
         stays = stays.filter(landscape__in=search.landscapes)
     for feature in search.features:
         stays = stays.filter(features__slug=feature)
-    if search.check_in and search.check_out and search.check_out > search.check_in:
+    if search.has_dates:
         booked = Booking.objects.confirmed().overlapping(search.check_in, search.check_out).values("stay_id")
         stays = stays.exclude(id__in=booked)
     if search.features:

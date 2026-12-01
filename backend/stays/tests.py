@@ -1,10 +1,17 @@
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from bookings.services import build_quote
+
 from .journeys import CONVENTIONAL_NIGHT_KG, baseline_journey, haversine_km, plan_journeys, recommend, trip_footprint
-from .models import Origin, Stay
-from .search import stay_card
+from .models import Origin, Stay, SustainabilityFeature
+from .search import StaySearch, search_stays, stay_card
 from .serializers import StayCardSerializer
 
 
@@ -66,6 +73,7 @@ class StayApiTests(TestCase):
         call_command("seed", verbosity=0)
 
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
 
     def test_catalog(self):
@@ -127,3 +135,50 @@ class StayApiTests(TestCase):
         impact = self.client.get("/api/impact").json()
         self.assertEqual(impact["stays"], Stay.objects.count())
         self.assertEqual(impact["trips"], 0)
+
+
+class SearchCacheTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed", verbosity=0)
+        cls.paris = Origin.objects.get(slug="paris")
+        cls.user = get_user_model().objects.create_user(username="ana@example.com", password="pw-12345-long")
+
+    def setUp(self):
+        cache.clear()
+
+    def slugs(self, **search) -> list[str]:
+        return [card["slug"] for card in search_stays(StaySearch(origin=self.paris, **search))]
+
+    def test_repeated_search_is_served_from_cache(self):
+        first = search_stays(StaySearch(origin=self.paris, features=("local-food", "car-free")))
+        with self.assertNumQueries(0):
+            again = search_stays(StaySearch(origin=self.paris, features=("car-free", "local-food")))
+        self.assertEqual(first, again)
+
+    def test_editing_a_stay_refreshes_cached_searches(self):
+        self.assertIn("peniche-sereine", self.slugs())
+        stay = Stay.objects.get(slug="peniche-sereine")
+        stay.is_published = False
+        stay.save()
+        self.assertNotIn("peniche-sereine", self.slugs())
+
+    def test_editing_features_refreshes_cached_searches(self):
+        stay = Stay.objects.get(slug="peniche-sereine")
+        self.assertNotIn("peniche-sereine", self.slugs(features=("organic-farm",)))
+        stay.features.add(SustainabilityFeature.objects.get(slug="organic-farm"))
+        self.assertIn("peniche-sereine", self.slugs(features=("organic-farm",)))
+
+    def test_a_booking_refreshes_dated_searches_only(self):
+        check_in = timezone.localdate() + timedelta(days=10)
+        dates = {"check_in": check_in, "check_out": check_in + timedelta(days=2)}
+        self.assertIn("maison-de-la-baie", self.slugs(**dates))
+        self.slugs()  # an undated search, now cached
+
+        stay = Stay.objects.get(slug="maison-de-la-baie")
+        quote = build_quote(stay=stay, origin=self.paris, guests=2, transport_mode="train", **dates)
+        quote.to_booking(self.user).save()
+
+        self.assertNotIn("maison-de-la-baie", self.slugs(**dates))
+        with self.assertNumQueries(0):
+            self.assertIn("maison-de-la-baie", self.slugs())

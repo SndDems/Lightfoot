@@ -87,6 +87,14 @@ DATABASES = {
     }
 }
 
+# Search results are cached (stays/search.py). In production, use a cache
+# shared by every worker, such as Redis: with the per-process default, a
+# change seen by one worker wouldn't refresh the others' cached searches.
+if REDIS_URL := os.environ.get("REDIS_URL"):
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": REDIS_URL}}
+else:
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "lightfoot"}}
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

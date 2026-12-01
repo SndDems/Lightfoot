@@ -11,7 +11,9 @@ That is the same path a real request takes: URL routing, the view, the
 search, serialisation and JSON rendering. Network time is not included.
 
 For each scenario it prints the median and 95th-percentile time over the
-timed runs, after two warm-up requests, and the number of SQL queries.
+timed runs (after two warm-up requests), both with the search cache cleared
+before each request ("cold") and with the result cached, plus the number of
+SQL queries.
 """
 
 import platform
@@ -25,6 +27,7 @@ from pathlib import Path
 
 import django
 from django.conf import settings
+from django.core.cache import cache
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
@@ -166,23 +169,45 @@ class Command(BaseCommand):
             f"{published:,} published stays, {Booking.objects.count():,} bookings, "
             f"{connection.vendor}, Python {platform.python_version()}, Django {django.get_version()}\n"
         )
-        self.stdout.write("| Scenario | Results | Median | p95 | SQL queries |")
-        self.stdout.write("| --- | ---: | ---: | ---: | ---: |")
+        self.stdout.write(
+            "| Scenario | Results | Cold median | Cold p95 | Cached median | Cached p95 | SQL queries (cold / cached) |"
+        )
+        self.stdout.write("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
         for label, params in scenarios(timezone.localdate()):
             for _ in range(2):
                 client.get("/api/stays", params)
-            with CaptureQueriesContext(connection) as queries:
-                response = client.get("/api/stays", params)
-            query_count = len(queries)  # read now: later requests clear the query log
+
+            cache.clear()
+            cold_queries, response = self._count_queries(client, params)
+            cached_queries, _ = self._count_queries(client, params)
             assert response.status_code == 200, response.content[:300]
-            timings = []
-            for _ in range(runs):
-                start = time.perf_counter()
-                client.get("/api/stays", params)
-                timings.append((time.perf_counter() - start) * 1000)
-            timings.sort()
-            p95 = timings[min(len(timings) - 1, round(0.95 * (len(timings) - 1)))]
+
+            cold = self._time(client, params, runs, clear_cache=True)
+            cached = self._time(client, params, runs, clear_cache=False)
             self.stdout.write(
-                f"| {label} | {response.json()['count']:,} | {statistics.median(timings):.1f} ms "
-                f"| {p95:.1f} ms | {query_count} |"
+                f"| {label} | {response.json()['count']:,} "
+                f"| {statistics.median(cold):.1f} ms | {self._p95(cold):.1f} ms "
+                f"| {statistics.median(cached):.1f} ms | {self._p95(cached):.1f} ms "
+                f"| {cold_queries} / {cached_queries} |"
             )
+
+    @staticmethod
+    def _count_queries(client, params):
+        with CaptureQueriesContext(connection) as queries:
+            response = client.get("/api/stays", params)
+        return len(queries), response  # read now: later requests clear the query log
+
+    @staticmethod
+    def _time(client, params, runs: int, clear_cache: bool) -> list[float]:
+        timings = []
+        for _ in range(runs):
+            if clear_cache:
+                cache.clear()  # not timed
+            start = time.perf_counter()
+            client.get("/api/stays", params)
+            timings.append((time.perf_counter() - start) * 1000)
+        return sorted(timings)
+
+    @staticmethod
+    def _p95(sorted_timings: list[float]) -> float:
+        return sorted_timings[min(len(sorted_timings) - 1, round(0.95 * (len(sorted_timings) - 1)))]

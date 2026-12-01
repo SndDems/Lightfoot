@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
@@ -19,6 +20,7 @@ class BookingApiTests(TestCase):
         cls.other = User.objects.create_user(username="bo@example.com", email="bo@example.com", password="pw-12345-long")
 
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
         self.today = timezone.localdate()
 
