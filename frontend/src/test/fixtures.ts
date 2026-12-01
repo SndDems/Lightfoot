@@ -1,4 +1,24 @@
-import type { Journey, StayCardData } from "@/lib/types";
+import type { Journey, Quote, StayCardData } from "@/lib/types";
+
+export function quote(overrides: Partial<Quote> = {}): Quote {
+  const train = journey();
+  return {
+    stay: "maison-de-la-baie",
+    origin: "paris",
+    check_in: "2026-12-11",
+    check_out: "2026-12-13",
+    nights: 2,
+    guests: 2,
+    transport_mode: "train",
+    journey: train,
+    journeys: [train],
+    stay_price: "240.00",
+    transport_price: "86.24",
+    total_price: "326.24",
+    footprint: { transport_kg: 9.6, stay_kg: 9.4, total_kg: 19, baseline_kg: 127.4, saved_kg: 108.4, saved_pct: 85 },
+    ...overrides,
+  };
+}
 
 export function journey(overrides: Partial<Journey> = {}): Journey {
   return {
