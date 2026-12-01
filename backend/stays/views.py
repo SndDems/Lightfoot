@@ -11,10 +11,10 @@ from bookings.models import Booking
 
 from .journeys import methodology, plan_journeys, recommend
 from .models import Origin, Stay, SustainabilityFeature
+from .search import SORTS, StaySearch, search_stays
 from .serializers import FeatureSerializer, OriginSerializer, StayCardSerializer, StayDetailSerializer
 
 MAX_GUESTS_PARAM = 12
-SORTS = {"time", "carbon", "price", "eco"}
 
 
 def _int_param(request, name: str, default: int | None, low: int, high: int) -> int | None:
@@ -67,49 +67,31 @@ class CatalogView(APIView):
 
 class StayListView(APIView):
     def get(self, request):
-        origin = _origin_param(request)
-        guests = _int_param(request, "guests", 2, 1, MAX_GUESTS_PARAM)
-        max_minutes = _int_param(request, "max_minutes", None, 30, 24 * 60)
-        check_in, check_out = _date_param(request, "check_in"), _date_param(request, "check_out")
-        sort = request.query_params.get("sort") or ("time" if origin else "eco")
-        if sort not in SORTS:
+        search = StaySearch(
+            origin=_origin_param(request),
+            guests=_int_param(request, "guests", 2, 1, MAX_GUESTS_PARAM),
+            max_minutes=_int_param(request, "max_minutes", None, 30, 24 * 60),
+            stay_types=tuple(_list_param(request, "type")),
+            landscapes=tuple(_list_param(request, "landscape")),
+            features=tuple(_list_param(request, "features")),
+            check_in=_date_param(request, "check_in"),
+            check_out=_date_param(request, "check_out"),
+            sort=request.query_params.get("sort") or None,
+        )
+        if search.resolved_sort not in SORTS:
             raise ValidationError({"sort": f"Choose one of: {', '.join(sorted(SORTS))}."})
 
-        stays = Stay.objects.published().filter(max_guests__gte=guests).prefetch_related("features")
-        if types := _list_param(request, "type"):
-            stays = stays.filter(stay_type__in=types)
-        if landscapes := _list_param(request, "landscape"):
-            stays = stays.filter(landscape__in=landscapes)
-        for feature in _list_param(request, "features"):
-            stays = stays.filter(features__slug=feature)
-        if check_in and check_out and check_out > check_in:
-            booked = Booking.objects.confirmed().overlapping(check_in, check_out).values("stay_id")
-            stays = stays.exclude(id__in=booked)
-
-        results = []
-        for stay in stays.distinct():
-            card = StayCardSerializer(stay).data
-            card["journey"] = None
-            if origin:
-                best = recommend(plan_journeys(origin, stay, guests))
-                if best is None or (max_minutes and best.duration_minutes > max_minutes):
-                    continue
-                card["journey"] = best.as_dict()
-            results.append(card)
-
-        sort_keys = {
-            "time": lambda s: s["journey"]["duration_minutes"] if s["journey"] else 0,
-            "carbon": lambda s: s["journey"]["co2e_kg_per_person"] if s["journey"] else 0,
-            "price": lambda s: float(s["price_per_night"]),
-            "eco": lambda s: -s["eco_score"],
-        }
-        results.sort(key=sort_keys[sort])
+        hits = search_stays(search)
+        # One serializer for the whole list: DRF builds its fields once, not once per stay.
+        results = StayCardSerializer([hit.stay for hit in hits], many=True).data
+        for card, hit in zip(results, hits):
+            card["journey"] = hit.journey.as_dict() if hit.journey else None
 
         return Response(
             {
-                "origin": OriginSerializer(origin).data if origin else None,
-                "guests": guests,
-                "sort": sort,
+                "origin": OriginSerializer(search.origin).data if search.origin else None,
+                "guests": search.guests,
+                "sort": search.resolved_sort,
                 "count": len(results),
                 "results": results,
             }
