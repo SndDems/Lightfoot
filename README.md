@@ -4,7 +4,7 @@
 
 Lightfoot books authentic, sustainable stays close to home, with the low-carbon journey there included. Travellers start from their city and compare train, coach, bike and shared electric car by time, price and CO₂e, next to driving their own car.
 
-<!-- Live demo: add the Vercel URL here once deployed (see docs/deploy.md). -->
+**▶ Live demo: [lightfoot-omega.vercel.app](https://lightfoot-omega.vercel.app)**. Sign in as `demo@lightfoot.test` / `walk-lightly-2026` to book, or browse the [curator admin](https://lightfoot-api.onrender.com/admin/) as `admin@lightfoot.test` / `curate-lightly-2026` (read-only). The API runs on Render's free plan and sleeps when idle, so the first page can take about a minute to load.
 
 **Website** (Next.js) · **Mobile app** (React Native, Expo) · **API** (Django, GraphQL + REST) · **CI** on every push
 
