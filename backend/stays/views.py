@@ -1,18 +1,14 @@
 from datetime import date
 
-from django.db.models import F, Sum
-from django.shortcuts import get_object_or_404
-from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from bookings.models import Booking
-
-from .journeys import methodology, plan_journeys, recommend
-from .models import Origin, Stay, SustainabilityFeature
+from . import services
+from .journeys import methodology
+from .models import Origin
 from .search import SORTS, StaySearch, search_stays
-from .serializers import FeatureSerializer, OriginSerializer, StayDetailSerializer
+from .serializers import OriginSerializer
 
 MAX_GUESTS_PARAM = 12
 
@@ -55,14 +51,7 @@ class CatalogView(APIView):
     """Everything the frontend needs to build search filters, in one request."""
 
     def get(self, request):
-        return Response(
-            {
-                "origins": OriginSerializer(Origin.objects.all(), many=True).data,
-                "features": FeatureSerializer(SustainabilityFeature.objects.all(), many=True).data,
-                "stay_types": [{"value": v, "label": l} for v, l in Stay.StayType.choices],
-                "landscapes": [{"value": v, "label": l} for v, l in Stay.Landscape.choices],
-            }
-        )
+        return Response(services.catalog())
 
 
 class StayListView(APIView):
@@ -95,28 +84,12 @@ class StayListView(APIView):
 
 class StayDetailView(APIView):
     def get(self, request, slug: str):
-        stay = get_object_or_404(Stay.objects.published().prefetch_related("features"), slug=slug)
+        stay = services.published_stay(slug)
+        if stay is None:
+            raise NotFound()
         origin = _origin_param(request)
         guests = _int_param(request, "guests", 2, 1, stay.max_guests)
-
-        data = StayDetailSerializer(stay).data
-        data["guests"] = guests
-        data["origin"] = OriginSerializer(origin).data if origin else None
-        data["journeys"] = []
-        data["recommended_mode"] = None
-        if origin:
-            journeys = plan_journeys(origin, stay, guests)
-            best = recommend(journeys)
-            data["journeys"] = [j.as_dict() for j in journeys]
-            data["recommended_mode"] = best.mode if best else None
-
-        data["booked"] = list(
-            stay.bookings.confirmed()
-            .filter(check_out__gte=timezone.localdate())
-            .order_by("check_in")
-            .values("check_in", "check_out")
-        )
-        return Response(data)
+        return Response(services.stay_detail(stay, origin, guests))
 
 
 class MethodologyView(APIView):
@@ -128,12 +101,4 @@ class ImpactView(APIView):
     """Platform-wide numbers for the home page."""
 
     def get(self, request):
-        confirmed = Booking.objects.confirmed()
-        saved = confirmed.aggregate(total=Sum(F("baseline_co2e_kg") - F("total_co2e_kg")))["total"]
-        return Response(
-            {
-                "stays": Stay.objects.published().count(),
-                "trips": confirmed.count(),
-                "co2e_saved_kg": float(saved or 0),
-            }
-        )
+        return Response(services.impact())

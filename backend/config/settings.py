@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "accounts",
     "stays",
     "bookings",
+    "graphql_api",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,278 @@
+type BookedRange {
+  check_in: Date!
+  check_out: Date!
+}
+
+"""Everything a client needs to build search filters."""
+type Catalog {
+  origins: [Origin!]!
+  features: [Feature!]!
+  stay_types: [Choice!]!
+  landscapes: [Choice!]!
+}
+
+type Choice {
+  value: String!
+  label: String!
+}
+
+"""Date (isoformat)"""
+scalar Date
+
+"""Decimal (fixed-point)"""
+scalar Decimal
+
+"""A sustainability practice a curator has checked at a stay."""
+type Feature {
+  slug: String!
+  name: String!
+  category: String!
+  description: String!
+
+  """Contribution to a stay's eco score (capped at 100)."""
+  points: Int!
+}
+
+"""CO₂e of a whole trip in kg, against driving to a conventional hotel."""
+type Footprint {
+  transport_kg: Float!
+  stay_kg: Float!
+  total_kg: Float!
+  baseline_kg: Float!
+  saved_kg: Float!
+  saved_pct: Int!
+}
+
+"""Platform-wide numbers."""
+type Impact {
+  stays: Int!
+  trips: Int!
+  co2e_saved_kg: Float!
+}
+
+"""One way of getting to a stay. Distances and times are one way."""
+type Journey {
+  mode: String!
+  label: String!
+  summary: String!
+
+  """Whether tickets or the rental are booked with the stay."""
+  ticketed: Boolean!
+  legs: [Leg!]!
+  distance_km: Float!
+  duration_minutes: Int!
+
+  """One way, per traveller."""
+  co2e_kg_per_person: Float!
+
+  """Return trip, whole party."""
+  co2e_kg_trip: Float!
+
+  """Return trip, whole party, in euros."""
+  price_trip: Decimal!
+}
+
+type LastMileFactor {
+  mode: String!
+  label: String!
+  kg_per_km: Float!
+  basis: String!
+}
+
+"""
+One stretch of a journey: the main mode, then the last mile to the door.
+"""
+type Leg {
+  mode: String!
+  label: String!
+  km: Float!
+  minutes: Int!
+}
+
+"""The emission factors and assumptions behind every footprint."""
+type Methodology {
+  modes: [ModeFactor!]!
+  last_mile: [LastMileFactor!]!
+  vehicle_seats: Int!
+  conventional_night_kg: Float!
+  baseline: String!
+}
+
+type ModeFactor {
+  mode: String!
+  label: String!
+  kg_per_km: Float!
+  basis: String!
+  average_speed_kmh: [Float!]!
+  route_factor: Float!
+  ticketed: Boolean!
+}
+
+"""A city travellers can start their journey from."""
+type Origin {
+  slug: String!
+  name: String!
+  country: String!
+  latitude: Float!
+  longitude: Float!
+}
+
+type Query {
+  """Departure cities, sustainability features and filter choices."""
+  catalog: Catalog!
+
+  """Published stays matching the search, sorted, then paginated."""
+  stays(search: StaySearchInput = null, limit: Int! = 24, offset: Int! = 0): StaySearchResult!
+
+  """
+  A published stay's page, with journeys from `origin`. Null if not found.
+  """
+  stay(slug: String!, origin: String = null, guests: Int! = 2): StayDetail
+
+  """Price and footprint of a trip, without booking it."""
+  quote(input: QuoteInput!): Quote!
+
+  """The emission factors behind every footprint."""
+  methodology: Methodology!
+
+  """Platform-wide numbers for the home page."""
+  impact: Impact!
+}
+
+"""
+Price and footprint of a stay plus its return journey. Nothing is booked.
+"""
+type Quote {
+  stay: String!
+  origin: String!
+  check_in: Date!
+  check_out: Date!
+  nights: Int!
+  guests: Int!
+  transport_mode: String!
+  journey: Journey!
+  journeys: [Journey!]!
+  stay_price: Decimal!
+  transport_price: Decimal!
+  total_price: Decimal!
+  footprint: Footprint!
+}
+
+input QuoteInput {
+  stay: String!
+  origin: String!
+  check_in: Date!
+  check_out: Date!
+  guests: Int!
+  transport_mode: String!
+}
+
+"""Fields shared by stay cards and stay pages."""
+interface Stay {
+  slug: String!
+  name: String!
+  stay_type: String!
+  stay_type_label: String!
+  landscape: String!
+  tagline: String!
+  region: String!
+  area: String!
+  latitude: Float!
+  longitude: Float!
+  station_name: String!
+  price_per_night: Decimal!
+  max_guests: Int!
+  bedrooms: Int!
+  eco_score: Int!
+  features: [Feature!]!
+}
+
+"""A stay in search results, with the journey we recommend."""
+type StayCard implements Stay {
+  slug: String!
+  name: String!
+  stay_type: String!
+  stay_type_label: String!
+  landscape: String!
+  tagline: String!
+  region: String!
+  area: String!
+  latitude: Float!
+  longitude: Float!
+  station_name: String!
+  price_per_night: Decimal!
+  max_guests: Int!
+  bedrooms: Int!
+  eco_score: Int!
+  features: [Feature!]!
+
+  """The lowest-carbon journey worth taking, when the search has an origin."""
+  journey: Journey
+}
+
+"""Everything on a stay's page."""
+type StayDetail implements Stay {
+  slug: String!
+  name: String!
+  stay_type: String!
+  stay_type_label: String!
+  landscape: String!
+  tagline: String!
+  region: String!
+  area: String!
+  latitude: Float!
+  longitude: Float!
+  station_name: String!
+  price_per_night: Decimal!
+  max_guests: Int!
+  bedrooms: Int!
+  eco_score: Int!
+  features: [Feature!]!
+  description: String!
+  host_name: String!
+  host_note: String!
+  station_latitude: Float!
+  station_longitude: Float!
+  last_mile_mode: String!
+  last_mile_label: String!
+  last_mile_km: Float!
+  carbon_per_night_kg: Float!
+  guests: Int!
+  origin: Origin
+
+  """Every option, lowest footprint first."""
+  journeys: [Journey!]!
+  recommended_mode: String
+
+  """Nights already taken, from today on."""
+  booked: [BookedRange!]!
+}
+
+input StaySearchInput {
+  """Departure city slug, e.g. paris."""
+  origin: String = null
+  guests: Int! = 2
+
+  """Longest acceptable one-way journey."""
+  max_minutes: Int = null
+  stay_types: [String!] = null
+  landscapes: [String!] = null
+
+  """Stays must have all of them."""
+  features: [String!] = null
+  check_in: Date = null
+  check_out: Date = null
+
+  """time, carbon, price or eco."""
+  sort: String = null
+}
+
+type StaySearchResult {
+  origin: Origin
+  guests: Int!
+  sort: String!
+
+  """All matching stays, before limit and offset."""
+  count: Int!
+  results: [StayCard!]!
+}
