@@ -4,6 +4,8 @@ from rest_framework.test import APIClient
 
 from .journeys import CONVENTIONAL_NIGHT_KG, baseline_journey, haversine_km, plan_journeys, recommend, trip_footprint
 from .models import Origin, Stay
+from .search import stay_card
+from .serializers import StayCardSerializer
 
 
 class JourneyModelTests(TestCase):
@@ -114,6 +116,11 @@ class StayApiTests(TestCase):
         self.assertIn("train", [j["mode"] for j in data["journeys"]])
         self.assertEqual(data["recommended_mode"], "train")
         self.assertEqual(data["booked"], [])
+
+    def test_search_cards_match_the_card_serializer(self):
+        # search.stay_card() is a hand-written, faster StayCardSerializer: keep them identical.
+        for stay in Stay.objects.prefetch_related("features"):
+            self.assertEqual(stay_card(stay), StayCardSerializer(stay).data)
 
     def test_methodology_and_impact(self):
         self.assertIn("modes", self.client.get("/api/methodology").json())

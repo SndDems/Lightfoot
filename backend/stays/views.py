@@ -12,7 +12,7 @@ from bookings.models import Booking
 from .journeys import methodology, plan_journeys, recommend
 from .models import Origin, Stay, SustainabilityFeature
 from .search import SORTS, StaySearch, search_stays
-from .serializers import FeatureSerializer, OriginSerializer, StayCardSerializer, StayDetailSerializer
+from .serializers import FeatureSerializer, OriginSerializer, StayDetailSerializer
 
 MAX_GUESTS_PARAM = 12
 
@@ -81,12 +81,7 @@ class StayListView(APIView):
         if search.resolved_sort not in SORTS:
             raise ValidationError({"sort": f"Choose one of: {', '.join(sorted(SORTS))}."})
 
-        hits = search_stays(search)
-        # One serializer for the whole list: DRF builds its fields once, not once per stay.
-        results = StayCardSerializer([hit.stay for hit in hits], many=True).data
-        for card, hit in zip(results, hits):
-            card["journey"] = hit.journey.as_dict() if hit.journey else None
-
+        results = search_stays(search)
         return Response(
             {
                 "origin": OriginSerializer(search.origin).data if search.origin else None,
