@@ -1,0 +1,2014 @@
+/*
+ * Lightfoot admin theme.
+ *
+ * Loaded after all of Django's admin stylesheets (see templates/admin/base_site.html)
+ * and expressed mostly through Django's own CSS variables, so stock admin pages,
+ * widgets and third-party admin views pick up the theme too.
+ *
+ * Colours and type follow the public site (frontend/src/app/globals.css).
+ */
+
+/* ---------- Fonts (self-hosted, SIL OFL; see fonts/OFL-*.txt) ---------- */
+
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Fraunces Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("fonts/fraunces-latin-full-normal.woff2") format("woff2-variations");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Fraunces Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("fonts/fraunces-latin-ext-full-normal.woff2") format("woff2-variations");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Tokens ---------- */
+
+:root {
+    --lf-bg: #f8f4ec;
+    --lf-surface: #fffdf8;
+    --lf-surface-2: #f5efe4;
+    --lf-line: #ebe2d1;
+    --lf-line-strong: #d9cbb0;
+    --lf-ink: #1e2a23;
+    --lf-ink-soft: #56625b;
+    --lf-accent: #24493a;
+    --lf-accent-hover: #a44f2c;
+    --lf-btn-bg: #24493a;
+    --lf-btn-hover: #173327;
+    --lf-btn-fg: #f8f4ec;
+    --lf-cta-bg: #b3572f;
+    --lf-cta-hover: #964624;
+    --lf-cta-fg: #ffffff;
+    --lf-tint: #e1ebdc;
+    --lf-tint-fg: #24493a;
+    --lf-warm-tint: #f8ead0;
+    --lf-warm-fg: #7a4a12;
+    --lf-danger-bg: #b23a2a;
+    --lf-danger-hover: #8f2c1f;
+    --lf-danger-fg: #a8321f;
+    --lf-danger-tint: #f7e1dc;
+    --lf-header-bg: #173327;
+    --lf-header-fg: #f8f4ec;
+    --lf-header-soft: rgb(248 244 236 / 0.72);
+    --lf-header-hover: rgb(248 244 236 / 0.1);
+    --lf-eyebrow: #a44f2c;
+    --lf-bar-track: #e1ebdc;
+    --lf-bar-fill: #5d8a64;
+    --lf-sun: #e9b04f;
+    --lf-shadow: 0 1px 2px rgb(30 42 35 / 0.05), 0 10px 28px -16px rgb(30 42 35 / 0.22);
+    --lf-focus: 0 0 0 3px rgb(36 73 58 / 0.18);
+    --lf-radius: 18px;
+    --lf-radius-sm: 10px;
+    --lf-font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+    --lf-font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+    html:not([data-theme="light"]) {
+        --lf-bg: #111915;
+        --lf-surface: #18221d;
+        --lf-surface-2: #1d2923;
+        --lf-line: #26342c;
+        --lf-line-strong: #36463d;
+        --lf-ink: #ebe5d8;
+        --lf-ink-soft: #a7b1a9;
+        --lf-accent: #9fcaa5;
+        --lf-accent-hover: #f0a57f;
+        --lf-btn-bg: #3b6e55;
+        --lf-btn-hover: #2f5b46;
+        --lf-tint: #22382c;
+        --lf-tint-fg: #b5d8b9;
+        --lf-warm-tint: #3a2e18;
+        --lf-warm-fg: #f1c77a;
+        --lf-danger-fg: #f08a78;
+        --lf-danger-tint: #3d1f1a;
+        --lf-header-bg: #0c130f;
+        --lf-header-fg: #ebe5d8;
+        --lf-header-soft: rgb(235 229 216 / 0.7);
+        --lf-eyebrow: #e9a17c;
+        --lf-bar-track: #26342c;
+        --lf-bar-fill: #7fb287;
+        --lf-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -16px rgb(0 0 0 / 0.6);
+        --lf-focus: 0 0 0 3px rgb(159 202 165 / 0.25);
+    }
+}
+
+html[data-theme="dark"] {
+    --lf-bg: #111915;
+    --lf-surface: #18221d;
+    --lf-surface-2: #1d2923;
+    --lf-line: #26342c;
+    --lf-line-strong: #36463d;
+    --lf-ink: #ebe5d8;
+    --lf-ink-soft: #a7b1a9;
+    --lf-accent: #9fcaa5;
+    --lf-accent-hover: #f0a57f;
+    --lf-btn-bg: #3b6e55;
+    --lf-btn-hover: #2f5b46;
+    --lf-tint: #22382c;
+    --lf-tint-fg: #b5d8b9;
+    --lf-warm-tint: #3a2e18;
+    --lf-warm-fg: #f1c77a;
+    --lf-danger-fg: #f08a78;
+    --lf-danger-tint: #3d1f1a;
+    --lf-header-bg: #0c130f;
+    --lf-header-fg: #ebe5d8;
+    --lf-header-soft: rgb(235 229 216 / 0.7);
+    --lf-eyebrow: #e9a17c;
+    --lf-bar-track: #26342c;
+    --lf-bar-fill: #7fb287;
+    --lf-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -16px rgb(0 0 0 / 0.6);
+    --lf-focus: 0 0 0 3px rgb(159 202 165 / 0.25);
+}
+
+/* Django's variables, mapped onto the tokens. `html:root` outranks both Django's
+   `:root` and `html[data-theme=…]` blocks, so the mapping holds in every theme. */
+html:root {
+    --primary: var(--lf-btn-bg);
+    --secondary: var(--lf-header-bg);
+    --accent: var(--lf-sun);
+    --primary-fg: var(--lf-btn-fg);
+
+    --body-fg: var(--lf-ink);
+    --body-bg: var(--lf-bg);
+    --body-quiet-color: var(--lf-ink-soft);
+    --body-medium-color: var(--lf-ink-soft);
+    --body-loud-color: var(--lf-ink);
+
+    --header-color: var(--lf-header-fg);
+    --header-branding-color: var(--lf-header-fg);
+    --header-bg: var(--lf-header-bg);
+    --header-link-color: var(--lf-header-fg);
+
+    --breadcrumbs-fg: var(--lf-ink-soft);
+    --breadcrumbs-link-fg: var(--lf-accent);
+    --breadcrumbs-bg: transparent;
+
+    --link-fg: var(--lf-accent);
+    --link-hover-color: var(--lf-accent-hover);
+    --link-selected-fg: var(--lf-accent);
+
+    --hairline-color: var(--lf-line);
+    --border-color: var(--lf-line-strong);
+
+    --error-fg: var(--lf-danger-fg);
+    --message-info-bg: var(--lf-surface-2);
+    --message-success-bg: var(--lf-tint);
+    --message-warning-bg: var(--lf-warm-tint);
+    --message-error-bg: var(--lf-danger-tint);
+
+    --darkened-bg: var(--lf-surface-2);
+    --selected-bg: var(--lf-surface-2);
+    --selected-row: var(--lf-warm-tint);
+
+    --button-fg: var(--lf-btn-fg);
+    --button-bg: var(--lf-btn-bg);
+    --button-hover-bg: var(--lf-btn-hover);
+    --default-button-bg: var(--lf-cta-bg);
+    --default-button-hover-bg: var(--lf-cta-hover);
+    --close-button-bg: var(--lf-ink-soft);
+    --close-button-hover-bg: var(--lf-ink);
+    --delete-button-bg: var(--lf-danger-bg);
+    --delete-button-hover-bg: var(--lf-danger-hover);
+
+    --object-tools-fg: var(--lf-cta-fg);
+    --object-tools-bg: var(--lf-cta-bg);
+    --object-tools-hover-bg: var(--lf-cta-hover);
+
+    --font-family-primary: var(--lf-font-sans);
+}
+
+/* ---------- Base ---------- */
+
+body {
+    background: var(--lf-bg);
+    color: var(--lf-ink);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+    background: var(--lf-sun);
+    color: #1e2a23;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--lf-btn-bg);
+}
+
+:focus-visible {
+    outline: 2px solid var(--lf-cta-bg);
+    outline-offset: 2px;
+}
+
+a:not([role="button"], #header a, #nav-sidebar a, #content-main.app-list a, .object-tools a) {
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+}
+
+#content h1,
+#content h2.lf-display,
+.lf-display {
+    font-family: var(--lf-font-display);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--lf-ink);
+}
+
+#content h1 {
+    font-size: 1.875rem;
+    line-height: 1.15;
+    margin: 0 0 6px;
+    text-wrap: balance;
+}
+
+#content .titles h2 {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--lf-ink-soft);
+    margin: 0;
+}
+
+.lf-eyebrow {
+    margin: 0 0 6px;
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--lf-eyebrow);
+}
+
+.lf-icon {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Header ---------- */
+
+#header {
+    flex-shrink: 0; /* #container is a flex column; let the header grow when it wraps */
+    min-height: 64px;
+    box-sizing: border-box;
+    padding: 12px 40px;
+    background: var(--lf-header-bg);
+    color: var(--lf-header-fg);
+    gap: 16px;
+}
+
+#branding {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+#site-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+#site-name a.lf-brand,
+#site-name a.lf-brand:link,
+#site-name a.lf-brand:visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--lf-header-fg);
+    text-decoration: none;
+}
+
+.lf-brand-mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: #f8f4ec;
+    color: #173327;
+    font-size: 20px;
+}
+
+.lf-brand-name {
+    font-family: var(--lf-font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.lf-brand-tag {
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgb(233 176 79 / 0.16);
+    color: var(--lf-sun);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+#user-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--lf-header-soft);
+}
+
+#user-tools a,
+#user-tools a:link,
+#user-tools a:visited,
+#logout-form button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--lf-header-soft);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    text-decoration: none;
+    line-height: 1.2;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+#user-tools a:hover,
+#user-tools a:focus-visible,
+#logout-form button:hover,
+#logout-form button:focus-visible {
+    margin: 0;
+    border: 0;
+    background: var(--lf-header-hover);
+    color: var(--lf-header-fg);
+}
+
+#logout-form button {
+    cursor: pointer;
+}
+
+.lf-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 8px;
+    padding-right: 14px;
+    border-right: 1px solid rgb(248 244 236 / 0.16);
+    color: var(--lf-header-fg);
+    font-weight: 600;
+}
+
+.lf-avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--lf-sun);
+    color: #173327;
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+#header .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    margin-left: 4px;
+    border-radius: 999px;
+    transition: background-color 0.15s;
+}
+
+#header .theme-toggle:hover {
+    background: var(--lf-header-hover);
+}
+
+#header .theme-toggle svg.theme-icon-when-auto,
+#header .theme-toggle svg.theme-icon-when-dark,
+#header .theme-toggle svg.theme-icon-when-light {
+    fill: var(--lf-header-soft);
+    color: var(--lf-header-bg);
+}
+
+/* ---------- Breadcrumbs ---------- */
+
+ol.breadcrumbs {
+    padding: 14px 40px 0;
+    background: transparent;
+    font-size: 0.8125rem;
+}
+
+ol.breadcrumbs li {
+    font-size: 0.8125rem;
+}
+
+ol.breadcrumbs li:not([aria-current="page"])::after {
+    content: " / " / "";
+    color: var(--lf-line-strong);
+    padding: 0 2px;
+}
+
+#container ol.breadcrumbs a:link,
+#container ol.breadcrumbs a:visited {
+    color: var(--lf-ink-soft);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+#container ol.breadcrumbs a:hover {
+    color: var(--lf-accent);
+    text-decoration: underline;
+}
+
+ol.breadcrumbs li[aria-current="page"] {
+    color: var(--lf-ink);
+    font-weight: 600;
+}
+
+/* ---------- Layout ---------- */
+
+#content {
+    padding: 22px 40px 48px;
+}
+
+.titles-and-tools {
+    align-items: flex-end;
+    margin-bottom: 20px;
+}
+
+/* ---------- Cards (modules) ---------- */
+
+.module {
+    background: var(--lf-surface);
+    border: 1px solid var(--lf-line);
+    border-radius: var(--lf-radius);
+    box-shadow: var(--lf-shadow);
+    margin-bottom: 24px;
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    padding: 16px 20px 12px;
+    background: transparent;
+    color: var(--lf-eyebrow);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--lf-line);
+    border-radius: var(--lf-radius) var(--lf-radius) 0 0;
+}
+
+.module caption a.section:link,
+.module caption a.section:visited,
+.module h2 a.section:link,
+.module h2 a.section:visited {
+    color: var(--lf-eyebrow);
+}
+
+.module table {
+    width: 100%;
+}
+
+/* ---------- Tables ---------- */
+
+td,
+th {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--lf-line);
+    line-height: 1.4;
+    vertical-align: middle;
+}
+
+thead th,
+tfoot td {
+    padding: 11px 14px;
+    background: var(--lf-surface-2);
+    border-top: 0;
+    border-bottom: 1px solid var(--lf-line);
+    color: var(--lf-ink-soft);
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+thead th a:link,
+thead th a:visited {
+    color: var(--lf-ink-soft);
+}
+
+thead th.sorted {
+    background: var(--lf-tint);
+}
+
+thead th.sorted a:link,
+thead th.sorted a:visited {
+    color: var(--lf-tint-fg);
+}
+
+tr:nth-child(odd),
+tr:nth-child(even),
+.row-form-errors {
+    background: transparent;
+}
+
+tbody tr:hover {
+    background: color-mix(in srgb, var(--lf-tint) 45%, transparent);
+}
+
+tr.selected,
+tr.selected:hover {
+    background: var(--lf-warm-tint);
+}
+
+/* ---------- Buttons ---------- */
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: auto;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--lf-btn-bg);
+    color: var(--lf-btn-fg);
+    font-family: var(--lf-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.button:hover,
+.button:focus-visible,
+input[type="submit"]:hover,
+input[type="submit"]:focus-visible,
+input[type="button"]:hover,
+input[type="button"]:focus-visible,
+a.button:hover {
+    background: var(--lf-btn-hover);
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+    background: var(--lf-cta-bg);
+    color: var(--lf-cta-fg);
+    font-weight: 650;
+    text-transform: none;
+}
+
+.button.default:hover,
+.button.default:focus-visible,
+input[type="submit"].default:hover,
+input[type="submit"].default:focus-visible,
+.submit-row input.default:hover,
+.submit-row input.default:focus-visible {
+    background: var(--lf-cta-hover);
+}
+
+/* ---------- Object tools (e.g. "Add stay") ---------- */
+
+.object-tools {
+    margin-top: 0;
+}
+
+.object-tools a:link,
+.object-tools a:visited {
+    padding: 10px 18px;
+    padding-right: 36px;
+    border-radius: 999px;
+    background-color: var(--lf-cta-bg);
+    color: var(--lf-cta-fg);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    box-shadow: 0 6px 16px -8px rgb(164 79 44 / 0.6);
+}
+
+.object-tools a:hover,
+.object-tools a:focus-visible {
+    background-color: var(--lf-cta-hover);
+}
+
+.object-tools a.addlink,
+.object-tools a.viewsitelink {
+    background-position: right 14px center;
+}
+
+.object-tools a.historylink:link,
+.object-tools a.historylink:visited {
+    padding-right: 18px;
+    background: var(--lf-surface);
+    color: var(--lf-ink);
+    border: 1px solid var(--lf-line-strong);
+    box-shadow: none;
+}
+
+.object-tools a.historylink:hover {
+    border-color: var(--lf-accent);
+    color: var(--lf-accent);
+}
+
+.object-tools li {
+    margin-left: 8px;
+}
+
+/* ---------- Form controls ---------- */
+
+input:not([type]),
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="tel"],
+input[type="search"],
+textarea,
+select,
+.vTextField {
+    padding: 8px 11px;
+    border: 1px solid var(--lf-line-strong);
+    border-radius: var(--lf-radius-sm);
+    background-color: var(--lf-surface);
+    color: var(--lf-ink);
+    font-size: 0.875rem;
+    box-shadow: inset 0 1px 1px rgb(30 42 35 / 0.04);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:not([type]):hover,
+input[type="text"]:hover,
+input[type="password"]:hover,
+input[type="email"]:hover,
+input[type="url"]:hover,
+input[type="number"]:hover,
+input[type="tel"]:hover,
+input[type="search"]:hover,
+textarea:hover,
+select:hover,
+.vTextField:hover {
+    border-color: var(--lf-bar-fill);
+}
+
+input:not([type]):focus,
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+input[type="tel"]:focus,
+input[type="search"]:focus,
+textarea:focus,
+select:focus,
+.vTextField:focus {
+    border-color: var(--lf-accent);
+    box-shadow: var(--lf-focus);
+    outline: none;
+}
+
+select {
+    height: 2.375rem;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+select[multiple] {
+    height: auto;
+    padding: 6px;
+}
+
+.help,
+p.help,
+form p.help,
+div.help,
+form div.help,
+div.help li {
+    color: var(--lf-ink-soft);
+    font-size: 0.75rem;
+}
+
+/* ---------- Change form ---------- */
+
+fieldset.module {
+    padding: 0;
+    overflow: visible;
+}
+
+fieldset .fieldset-heading,
+fieldset .inline-heading,
+:not(.inline-related) .collapse summary {
+    padding: 18px 22px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--lf-line);
+    border-radius: var(--lf-radius) var(--lf-radius) 0 0;
+    background: transparent;
+    color: var(--lf-ink);
+    font-family: var(--lf-font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+fieldset .description,
+.module .description {
+    margin: 0;
+    padding: 12px 22px;
+    border-bottom: 1px solid var(--lf-line);
+    background: var(--lf-surface-2);
+    color: var(--lf-ink-soft);
+    font-size: 0.8125rem;
+}
+
+.form-row {
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--lf-line);
+}
+
+fieldset.module > .form-row:last-child,
+fieldset.module > div:last-child > .form-row:last-child {
+    border-bottom: 0;
+}
+
+.aligned label {
+    color: var(--lf-ink-soft);
+    font-weight: 500;
+    font-size: 0.8125rem;
+    padding-top: 9px;
+}
+
+.aligned label.required,
+label.required {
+    color: var(--lf-ink);
+    font-weight: 650;
+}
+
+.aligned .checkbox-row label,
+.aligned label.vCheckboxLabel {
+    padding-top: 0;
+}
+
+.aligned div.readonly,
+.aligned p.readonly {
+    padding: 9px 0 0;
+    color: var(--lf-ink);
+    font-weight: 500;
+}
+
+.errornote {
+    padding: 12px 16px;
+    border: 1px solid color-mix(in srgb, var(--lf-danger-fg) 35%, transparent);
+    border-radius: 12px;
+    background: var(--lf-danger-tint);
+    color: var(--lf-danger-fg);
+    font-weight: 600;
+}
+
+ul.errorlist li {
+    color: var(--lf-danger-fg);
+    font-weight: 600;
+}
+
+/* Sticky action bar */
+.submit-row {
+    position: sticky;
+    bottom: 16px;
+    z-index: 10;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    margin: 8px 0 24px;
+    border: 1px solid var(--lf-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lf-surface) 92%, transparent);
+    box-shadow: 0 12px 32px -16px rgb(30 42 35 / 0.35);
+    backdrop-filter: blur(8px);
+}
+
+.submit-row input:not(.default) {
+    background: var(--lf-surface);
+    border: 1px solid var(--lf-line-strong);
+    color: var(--lf-ink);
+}
+
+.submit-row input:not(.default):hover,
+.submit-row input:not(.default):focus-visible {
+    background: var(--lf-surface);
+    border-color: var(--lf-accent);
+    color: var(--lf-accent);
+}
+
+.submit-row a.deletelink,
+.submit-row a.closelink,
+.delete-confirmation form .cancel-link,
+.delete-confirmation form input[type="submit"] {
+    height: auto;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.submit-row a.deletelink:link,
+.submit-row a.deletelink:visited {
+    background: transparent;
+    color: var(--lf-danger-fg);
+    border: 1px solid transparent;
+}
+
+.submit-row a.deletelink:hover,
+.submit-row a.deletelink:focus-visible {
+    background: var(--lf-danger-tint);
+    color: var(--lf-danger-fg);
+}
+
+.submit-row a.closelink:link,
+.submit-row a.closelink:visited,
+.delete-confirmation form .cancel-link {
+    background: var(--lf-surface);
+    border: 1px solid var(--lf-line-strong);
+    color: var(--lf-ink);
+}
+
+.delete-confirmation form input[type="submit"] {
+    background: var(--lf-danger-bg);
+}
+
+/* Filter-horizontal widget (stay features) */
+.selector {
+    gap: 12px;
+}
+
+.selector-available,
+.selector-chosen {
+    border: 1px solid var(--lf-line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--lf-surface);
+}
+
+.selector-available h2,
+.selector-available-title,
+.selector-chosen h2,
+.selector-chosen-title {
+    margin: 0;
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--lf-line);
+    border-radius: 0;
+    background: var(--lf-surface-2);
+    color: var(--lf-ink);
+    font-family: var(--lf-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.selector-chosen h2,
+.selector-chosen-title {
+    background: var(--lf-tint);
+    color: var(--lf-tint-fg);
+}
+
+.selector-chosen-title label,
+.selector-available-title label {
+    color: inherit;
+}
+
+.selector select {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.selector .selector-filter {
+    border: 0;
+    border-bottom: 1px solid var(--lf-line);
+}
+
+.selector .selector-filter input {
+    width: 100%;
+}
+
+/* ---------- Change list ---------- */
+
+/* #changelist is itself a .module: keep it a plain wrapper; the results
+   and the filter column are the cards. */
+#changelist.module {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#changelist .changelist-form-container {
+    gap: 20px;
+}
+
+#changelist .changelist-form-container:has(#changelist-filter) > div {
+    max-width: calc(100% - 260px);
+}
+
+#changelist .changelist-form-container > div {
+    min-width: 0;
+    background: var(--lf-surface);
+    border: 1px solid var(--lf-line);
+    border-radius: var(--lf-radius);
+    box-shadow: var(--lf-shadow);
+    overflow: hidden;
+}
+
+#toolbar {
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--lf-line);
+    background: transparent;
+}
+
+#toolbar form > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+#changelist-search label img {
+    display: none;
+}
+
+#toolbar #searchbar {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 360px;
+    height: auto;
+    padding: 9px 14px 9px 36px;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    background: var(--lf-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356625b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat 13px center / 15px;
+}
+
+#toolbar form input[type="submit"] {
+    padding: 9px 16px;
+    border: 1px solid transparent;
+    background: var(--lf-btn-bg);
+    color: var(--lf-btn-fg);
+    box-shadow: none;
+    font-size: 0.8125rem;
+}
+
+#toolbar form input[type="submit"]:hover {
+    background: var(--lf-btn-hover);
+}
+
+#changelist .actions {
+    padding: 10px 16px;
+    margin: 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--lf-line);
+    background: var(--lf-surface-2);
+    color: var(--lf-ink-soft);
+    font-size: 0.8125rem;
+}
+
+#changelist .actions select {
+    height: 2.125rem;
+    min-width: 200px;
+}
+
+#changelist .actions .button {
+    padding: 8px 14px;
+    background: var(--lf-surface);
+    border: 1px solid var(--lf-line-strong);
+    color: var(--lf-ink);
+}
+
+#changelist .actions .button:hover {
+    border-color: var(--lf-accent);
+    color: var(--lf-accent);
+}
+
+#changelist table thead th {
+    white-space: nowrap;
+}
+
+#changelist table thead th:first-child,
+#changelist table tbody td:first-child {
+    padding-left: 18px;
+}
+
+#result_list tbody tr:last-child td,
+#result_list tbody tr:last-child th {
+    border-bottom: 0;
+}
+
+#result_list th a:link,
+#result_list th a:visited,
+#result_list td a:link,
+#result_list td a:visited {
+    color: var(--lf-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#result_list tbody a:hover {
+    color: var(--lf-accent);
+    text-decoration: underline;
+}
+
+#changelist .changelist-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--lf-line);
+    background: var(--lf-surface);
+}
+
+#changelist .paginator {
+    color: var(--lf-ink-soft);
+    border-top: 0;
+    background: transparent;
+}
+
+.paginator a:link,
+.paginator a:visited {
+    border-radius: 8px;
+    background: var(--lf-surface-2);
+    color: var(--lf-ink);
+}
+
+.paginator a:hover {
+    background: var(--lf-tint);
+}
+
+.paginator .this-page {
+    border-radius: 8px;
+    padding: 2px 6px;
+    background: var(--lf-btn-bg);
+    color: var(--lf-btn-fg);
+}
+
+/* Date hierarchy */
+#changelist nav.toplinks {
+    align-items: center;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--lf-line);
+    font-size: 0.8125rem;
+}
+
+#date-hierarchy-label {
+    color: var(--lf-ink-soft);
+    font-weight: 600;
+}
+
+#changelist nav.toplinks a:link,
+#changelist nav.toplinks a:visited {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--lf-surface-2);
+    color: var(--lf-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#changelist nav.toplinks a:hover {
+    background: var(--lf-tint);
+    color: var(--lf-tint-fg);
+}
+
+/* Filters */
+#changelist-filter {
+    flex: 0 0 240px;
+    margin: 0;
+    padding-bottom: 8px;
+    background: var(--lf-surface);
+    border: 1px solid var(--lf-line);
+    border-radius: var(--lf-radius);
+    box-shadow: var(--lf-shadow);
+    overflow: hidden;
+}
+
+#changelist-filter h2 {
+    margin: 0 0 8px;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--lf-line);
+    color: var(--lf-eyebrow);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+#changelist-filter h3,
+#changelist-filter details summary {
+    margin: 10px 0 4px;
+    padding: 0 18px;
+    color: var(--lf-ink);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+#changelist-filter details > summary::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 8px 2px 0;
+    border-right: 2px solid var(--lf-ink-soft);
+    border-bottom: 2px solid var(--lf-ink-soft);
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+}
+
+#changelist-filter details[open] > summary::before {
+    content: "";
+    transform: rotate(45deg);
+}
+
+#changelist-filter ul {
+    margin: 0;
+    padding: 2px 10px 10px;
+    border-bottom: 1px solid var(--lf-line);
+}
+
+#changelist-filter details:last-of-type ul,
+#changelist-filter ul:last-child {
+    border-bottom: 0;
+}
+
+#changelist-filter li {
+    margin: 1px 0;
+}
+
+#changelist #changelist-filter a:link,
+#changelist #changelist-filter a:visited {
+    padding: 5px 10px;
+    border-radius: 8px;
+    color: var(--lf-ink-soft);
+    text-decoration: none;
+    font-size: 0.8125rem;
+}
+
+#changelist-filter a:hover,
+#changelist-filter a:focus-visible {
+    background: var(--lf-surface-2);
+    color: var(--lf-ink);
+}
+
+#changelist-filter li.selected {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+}
+
+#changelist #changelist-filter li.selected a:link,
+#changelist #changelist-filter li.selected a:visited {
+    background: var(--lf-tint);
+    color: var(--lf-tint-fg);
+    font-weight: 650;
+}
+
+#changelist-filter #changelist-filter-extra-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0 10px 6px;
+    padding: 0 0 8px;
+    border-bottom: 1px solid var(--lf-line);
+}
+
+#changelist-filter #changelist-filter-extra-actions h3 {
+    margin: 0;
+    padding: 0;
+    font-size: 0.75rem;
+}
+
+/* Keep room for Django's eye icons on "Show / Hide counts". */
+#changelist #changelist-filter a.viewlink:link,
+#changelist #changelist-filter a.viewlink:visited,
+#changelist #changelist-filter a.hidelink:link,
+#changelist #changelist-filter a.hidelink:visited {
+    padding-left: 30px;
+    background-position: 10px center;
+}
+
+/* ---------- Navigation sidebar ---------- */
+
+.toggle-nav-sidebar {
+    flex-basis: 22px;
+    width: 22px;
+    border-right: 1px solid var(--lf-line);
+    background: var(--lf-bg);
+    color: var(--lf-ink-soft);
+}
+
+.toggle-nav-sidebar:hover,
+.toggle-nav-sidebar:focus {
+    background: var(--lf-surface-2);
+}
+
+#nav-sidebar {
+    padding: 16px 12px;
+    box-sizing: border-box;
+    border-right: 1px solid var(--lf-line);
+    background: var(--lf-bg);
+}
+
+#nav-sidebar .module {
+    margin-bottom: 14px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+#nav-sidebar .module caption {
+    padding: 6px 10px 6px;
+    border: 0;
+}
+
+#nav-sidebar .module th,
+#nav-sidebar .module td {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+#nav-sidebar .module tr:hover {
+    background: transparent;
+}
+
+#nav-sidebar .module th a,
+#nav-sidebar .module td a {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 10px;
+    color: var(--lf-ink-soft);
+    font-weight: 500;
+}
+
+#nav-sidebar .module td a {
+    padding: 7px 8px;
+    font-size: 0.75rem;
+}
+
+#nav-sidebar .module td a.addlink {
+    padding-left: 24px;
+    background-position: 8px center;
+}
+
+#nav-sidebar .module th a:hover,
+#nav-sidebar .module td a:hover {
+    background: var(--lf-surface-2);
+    color: var(--lf-ink);
+}
+
+#nav-sidebar .current-model {
+    background: transparent;
+}
+
+#nav-sidebar .current-model th a {
+    background: var(--lf-tint);
+    color: var(--lf-tint-fg);
+    font-weight: 650;
+}
+
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited {
+    color: var(--lf-eyebrow);
+    font-weight: 700;
+}
+
+#nav-filter {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 0 16px;
+    padding: 8px 12px;
+    border-radius: 999px;
+}
+
+/* Add / change / view links in app lists */
+a.addlink,
+a.changelink,
+a.viewlink {
+    background-size: 12px;
+}
+
+/* ---------- Messages ---------- */
+
+ul.messagelist {
+    margin: 0;
+    padding: 16px 40px 0;
+}
+
+ul.messagelist li {
+    margin: 0 0 10px;
+    padding: 12px 16px 12px 44px;
+    border-radius: 12px;
+    background-position: 16px center;
+    color: var(--lf-ink);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+/* ---------- Badges used by list displays (see each app's admin.py) ---------- */
+
+.lf-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--lf-surface-2);
+    color: var(--lf-ink-soft);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.lf-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+}
+
+.lf-pill--good {
+    background: var(--lf-tint);
+    color: var(--lf-tint-fg);
+}
+
+.lf-pill--warn {
+    background: var(--lf-warm-tint);
+    color: var(--lf-warm-fg);
+}
+
+.lf-pill--bad {
+    background: var(--lf-danger-tint);
+    color: var(--lf-danger-fg);
+}
+
+.lf-pill--plain::before {
+    display: none;
+}
+
+.lf-eco {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    color: var(--lf-ink);
+}
+
+.lf-eco-bar {
+    position: relative;
+    width: 64px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--lf-bar-track);
+    overflow: hidden;
+}
+
+.lf-eco-bar > span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: var(--lf-bar-fill);
+}
+
+.lf-cell-title {
+    display: block;
+    font-weight: 600;
+    color: var(--lf-ink);
+}
+
+.lf-cell-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--lf-ink-soft);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.lf-num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.lf-saved {
+    color: var(--lf-tint-fg);
+    font-weight: 650;
+}
+
+.lf-ref {
+    font-family: var(--font-family-monospace);
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+/* ---------- Dashboard ---------- */
+
+.lf-dashboard #content {
+    width: auto; /* Django fixes the dashboard at 600px */
+    max-width: 1280px;
+}
+
+.lf-dashboard .titles-and-tools {
+    margin-bottom: 24px;
+}
+
+.lf-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+/* `#content` prefixes below outrank Django's underline-all-links rule and its
+   `.module ul / .module p` padding. */
+.lf-stat,
+#content a.lf-stat:link,
+#content a.lf-stat:visited {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 20px 18px;
+    border: 1px solid var(--lf-line);
+    border-radius: var(--lf-radius);
+    background: var(--lf-surface);
+    box-shadow: var(--lf-shadow);
+    color: var(--lf-ink);
+    text-decoration: none;
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+#content a.lf-stat:hover {
+    border-color: var(--lf-line-strong);
+    transform: translateY(-2px);
+    color: var(--lf-ink);
+}
+
+.lf-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: var(--lf-surface-2);
+    color: var(--lf-accent);
+    font-size: 18px;
+}
+
+.lf-stat-label {
+    color: var(--lf-ink-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.lf-stat-value {
+    font-family: var(--lf-font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lf-stat-note {
+    color: var(--lf-ink-soft);
+    font-size: 0.75rem;
+}
+
+.lf-stat--highlight,
+html .lf-stat--highlight {
+    background: #24493a;
+    border-color: #24493a;
+    color: #f8f4ec;
+}
+
+.lf-stat--highlight .lf-stat-icon {
+    background: rgb(248 244 236 / 0.12);
+    color: var(--lf-sun);
+}
+
+.lf-stat--highlight .lf-stat-label,
+.lf-stat--highlight .lf-stat-note {
+    color: rgb(248 244 236 / 0.75);
+}
+
+.lf-dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.lf-apps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.lf-apps .module {
+    margin: 0;
+    overflow: hidden;
+}
+
+#content ul.lf-models {
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+}
+
+.lf-models li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    list-style: none;
+    transition: background-color 0.15s;
+}
+
+.lf-models li:hover {
+    background: var(--lf-surface-2);
+}
+
+.lf-model-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--lf-tint);
+    color: var(--lf-tint-fg);
+    font-size: 16px;
+    flex: none;
+}
+
+#content-main.app-list a.lf-model-name,
+.lf-model-name {
+    flex: 1;
+    min-width: 0;
+    color: var(--lf-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+#content-main.app-list a.lf-model-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.lf-models li {
+    position: relative;
+}
+
+.lf-model-count {
+    min-width: 24px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--lf-surface-2);
+    color: var(--lf-ink-soft);
+    font-size: 0.75rem;
+    font-weight: 650;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+#content-main.app-list a.lf-model-add {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border: 1px solid var(--lf-line-strong);
+    border-radius: 999px;
+    background: var(--lf-surface);
+    color: var(--lf-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: border-color 0.15s, color 0.15s;
+}
+
+#content-main.app-list a.lf-model-add:hover,
+#content-main.app-list a.lf-model-add:focus-visible {
+    border-color: var(--lf-accent);
+    color: var(--lf-accent);
+}
+
+.lf-dash-side .module {
+    overflow: hidden;
+}
+
+.lf-dash-side .module h2 {
+    font-family: var(--lf-font-display);
+    color: var(--lf-ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+#content ul.lf-arrivals,
+#content ul.lf-actions {
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+}
+
+.lf-arrivals li,
+.lf-actions li {
+    list-style: none;
+}
+
+#content .lf-arrivals a:link,
+#content .lf-arrivals a:visited {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 12px;
+    color: var(--lf-ink);
+    text-decoration: none;
+}
+
+.lf-arrivals a:hover {
+    background: var(--lf-surface-2);
+}
+
+.lf-date {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    padding: 5px 0 6px;
+    border-radius: 12px;
+    background: var(--lf-warm-tint);
+    color: var(--lf-warm-fg);
+    line-height: 1.1;
+}
+
+.lf-date span {
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.lf-date strong {
+    font-family: var(--lf-font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.lf-arrival-body {
+    min-width: 0;
+}
+
+.lf-arrival-body strong,
+.lf-arrival-body span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lf-arrival-body span {
+    color: var(--lf-ink-soft);
+    font-size: 0.75rem;
+}
+
+.lf-actions li {
+    display: flex;
+    gap: 10px;
+    padding: 8px 10px;
+}
+
+.lf-action-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--lf-ink-soft);
+}
+
+.lf-action-dot--add {
+    background: var(--lf-bar-fill);
+}
+
+.lf-action-dot--change {
+    background: var(--lf-sun);
+}
+
+.lf-action-dot--delete {
+    background: var(--lf-danger-bg);
+}
+
+#content .lf-actions a:link,
+#content .lf-actions a:visited {
+    color: var(--lf-ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.lf-actions a:hover {
+    color: var(--lf-accent);
+}
+
+.lf-actions .lf-cell-sub {
+    margin-top: 1px;
+}
+
+#content p.lf-empty {
+    margin: 0;
+    padding: 18px 20px 20px;
+    color: var(--lf-ink-soft);
+}
+
+/* ---------- Login ---------- */
+
+body.login {
+    min-height: 100%;
+    background:
+        radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--lf-tint) 85%, transparent), transparent 60%),
+        radial-gradient(900px 500px at 110% 110%, color-mix(in srgb, var(--lf-warm-tint) 90%, transparent), transparent 60%),
+        var(--lf-bg);
+    background-attachment: fixed;
+}
+
+.login #container {
+    width: 26rem;
+    margin: 12vh auto 40px;
+    border: 1px solid var(--lf-line);
+    border-radius: 24px;
+    background: var(--lf-surface);
+    box-shadow: 0 30px 60px -30px rgb(30 42 35 / 0.35);
+    overflow: hidden;
+}
+
+.login #header {
+    position: relative;
+    justify-content: center;
+    padding: 22px 24px;
+}
+
+.login #header .theme-toggle {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.login #content {
+    padding: 28px 32px 32px;
+}
+
+.lf-login-intro h1 {
+    font-size: 1.625rem;
+}
+
+.lf-login-intro p {
+    margin: 0 0 18px;
+    color: var(--lf-ink-soft);
+}
+
+.login .form-row {
+    padding: 6px 0;
+    border: 0;
+}
+
+.login .form-row label {
+    display: block;
+    padding: 0 0 4px;
+    color: var(--lf-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.login .form-row #id_username,
+.login .form-row #id_password {
+    padding: 11px 14px;
+}
+
+.login .submit-row {
+    position: static;
+    display: block;
+    margin: 0;
+    padding: 18px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.login .submit-row input,
+.login .submit-row input[type="submit"] {
+    width: 100%;
+    padding: 12px 18px;
+    background: var(--lf-cta-bg);
+    color: var(--lf-cta-fg);
+    border: 0;
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.login .submit-row input:hover {
+    background: var(--lf-cta-hover);
+    color: var(--lf-cta-fg);
+    border: 0;
+}
+
+.login .password-reset-link {
+    text-align: center;
+}
+
+/* ---------- Footer ---------- */
+
+#footer {
+    padding: 0 40px 24px;
+    color: var(--lf-ink-soft);
+    font-size: 0.75rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+    .lf-dash-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    #header {
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 12px 20px;
+    }
+
+    #site-name {
+        margin: 0;
+    }
+
+    #user-tools {
+        flex-wrap: wrap;
+    }
+
+    ol.breadcrumbs {
+        padding: 12px 20px 0;
+    }
+
+    #content {
+        padding: 18px 20px 40px;
+    }
+
+    td,
+    th {
+        padding: 10px 12px;
+    }
+
+    .submit-row {
+        border-radius: 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    #header {
+        padding: 12px 16px;
+    }
+
+    .lf-user {
+        display: none;
+    }
+
+    #content {
+        padding: 16px 16px 32px;
+    }
+
+    ol.breadcrumbs {
+        padding: 12px 16px 0;
+    }
+
+    #content h1 {
+        font-size: 1.5rem;
+    }
+
+    ul.messagelist {
+        padding: 12px 16px 0;
+    }
+
+    .titles-and-tools {
+        align-items: flex-start;
+    }
+
+    #toolbar #searchbar {
+        max-width: none;
+    }
+
+    /* Scroll the table sideways rather than squeezing names into one word per line. */
+    #result_list td,
+    #result_list th {
+        white-space: nowrap;
+    }
+
+    #changelist .changelist-form-container:has(#changelist-filter) > div {
+        max-width: 100%;
+    }
+
+    #changelist-filter {
+        flex-basis: auto;
+        width: 100%;
+        margin-top: 0;
+    }
+
+    .submit-row {
+        position: static;
+        border-radius: var(--lf-radius);
+    }
+
+    .lf-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .lf-stat-value {
+        font-size: 1.5rem;
+    }
+
+    .login #container {
+        width: auto;
+        margin: 24px 16px;
+    }
+
+    .login #content {
+        padding: 22px 20px 24px;
+    }
+}

@@ -31,12 +31,15 @@ ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 
 # The Next.js frontend proxies /api/* to Django, so browser requests arrive
 # with the frontend's Origin header. Django must trust it for CSRF checks.
+# Public website (Next.js); the admin's "View site" link points here.
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+
 CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
 )
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "config.apps.LightfootAdminConfig",  # django.contrib.admin with Lightfoot's admin site
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -63,7 +66,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],  # admin theme overrides
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -98,6 +101,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]  # admin theme CSS and fonts
 
 MAILERS = {
     "default": {

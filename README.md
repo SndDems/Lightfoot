@@ -61,6 +61,8 @@ Browser ──► Next.js (localhost:3000)
 | `bookings` | Quotes and bookings ([`bookings/services.py`](backend/bookings/services.py)), overlap protection and cancellation |
 | `accounts` | Email/password sign-up and sign-in using Django sessions, with CSRF protection and rate limiting |
 
+**Curator admin.** Django's admin with Lightfoot's look. [`config/admin_site.py`](backend/config/admin_site.py) adds the dashboard (key numbers, upcoming arrivals), [`templates/admin/`](backend/templates/admin/) overrides the header, home page and login, and [`static/lightfoot/admin.css`](backend/static/lightfoot/admin.css) holds the theme, including dark mode. Its fonts (Inter and Fraunces, SIL OFL) are self-hosted, so the admin makes no third-party requests.
+
 API endpoints (no trailing slashes):
 
 | Method | Path | Notes |
@@ -105,6 +107,7 @@ cd frontend && npm run lint && npx tsc --noEmit && npm run build
 | `DJANGO_SECRET_KEY` | backend | dev key (required when debug is off) |
 | `DJANGO_ALLOWED_HOSTS` | backend | `localhost,127.0.0.1` |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | backend | `http://localhost:3000,http://127.0.0.1:3000` |
+| `FRONTEND_URL` | backend (admin "View site" link) | `http://localhost:3000` |
 | `API_URL` | frontend | `http://127.0.0.1:8000` |
 | `ADMIN_URL` | frontend | `http://127.0.0.1:8000/admin/` |
 
